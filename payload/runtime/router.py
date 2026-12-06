@@ -108,10 +108,17 @@ def score(task_text, agent=None, reg=None, adapter=None, policies=()):
         # A weak trigger ("card", "padding", "looks") is a UI word only in UI company:
         # "looks like the redis pool leaks" and "padding oracle" must not route design.
         # It counts with a second weak hit or a UI noun, never next to a backend noun.
+        # A skill can name its own company instead (weak_context): "tidy" routes the
+        # folder skill beside "folder" or "repo", never beside "pricing card".
         weak = [w for w in meta.get("weak_triggers", []) if _trigger_hit(w, text)]
         if weak and not any(_trigger_hit(w, text) for w in BACKEND_NOUNS):
-            ui = [w for w in UI_NOUNS if w not in weak and _trigger_hit(w, text)]
-            if len(weak) >= 2 or ui:
+            ctx = meta.get("weak_context")
+            if ctx:
+                company = any(_trigger_hit(c, text) for c in ctx)
+            else:
+                ui = [w for w in UI_NOUNS if w not in weak and _trigger_hit(w, text)]
+                company = len(weak) >= 2 or bool(ui)
+            if company:
                 s += weight
                 reasons.append("weak:%s" % ",".join(weak))
         for dom in meta.get("domains", []):
