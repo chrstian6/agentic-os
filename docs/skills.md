@@ -1,6 +1,6 @@
 # Skills
 
-58 skills live in `.claude/agentic-os/skills/<agent>/<skill>/SKILL.md`. They are *installed*,
+60 skills live in `.claude/agentic-os/skills/<agent>/<skill>/SKILL.md`. They are *installed*,
 not loaded: the router selects a minimum sufficient set per task, typically three to six.
 
 ```
