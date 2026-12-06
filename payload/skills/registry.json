@@ -1,5 +1,5 @@
 {
-  "count": 59,
+  "count": 60,
   "generated_from": "skills/**/SKILL.md",
   "schema_version": 1,
   "skills": {
@@ -33,6 +33,7 @@
         "callers"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 318
     },
@@ -64,6 +65,7 @@
         "scope"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 348
     },
@@ -94,6 +96,7 @@
         "write up"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 296
     },
@@ -128,6 +131,7 @@
         "alt text"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 371
     },
@@ -162,6 +166,7 @@
         "placeholder"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 683
     },
@@ -201,6 +206,7 @@
         "queue"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 425
     },
@@ -231,6 +237,7 @@
         "composition"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 326
     },
@@ -270,6 +277,7 @@
         "hero"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 1069
     },
@@ -306,6 +314,7 @@
         "facelift"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 442
     },
@@ -344,6 +353,7 @@
         "dom"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 392
     },
@@ -377,6 +387,7 @@
         "render test"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 335
     },
@@ -416,6 +427,7 @@
         "hallmark audit"
       ],
       "version": "2.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 2828
     },
@@ -471,6 +483,7 @@
         "empty state"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [
         "look",
         "looks",
@@ -533,6 +546,7 @@
         "pointer"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 472
     },
@@ -568,6 +582,7 @@
         "framer"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 437
     },
@@ -603,6 +618,7 @@
         "wordmark reveal"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 1513
     },
@@ -638,6 +654,7 @@
         "cache"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 330
     },
@@ -675,6 +692,7 @@
         "doodle"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 923
     },
@@ -714,6 +732,7 @@
         "video for the app"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 1910
     },
@@ -746,6 +765,7 @@
         "desktop"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 310
     },
@@ -784,6 +804,7 @@
         "upload"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 466
     },
@@ -816,6 +837,7 @@
         "why does it look"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 327
     },
@@ -846,6 +868,7 @@
         "milestones"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 383
     },
@@ -874,6 +897,7 @@
         "spawn"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 363
     },
@@ -905,6 +929,7 @@
         "500"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 332
     },
@@ -934,6 +959,7 @@
         "bisect"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 304
     },
@@ -966,6 +992,7 @@
         "again"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 361
     },
@@ -1002,6 +1029,7 @@
         "root cause"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 430
     },
@@ -1030,6 +1058,7 @@
         "after the fix"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 255
     },
@@ -1058,6 +1087,7 @@
         "migration guide"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 257
     },
@@ -1086,6 +1116,7 @@
         "is it true"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 248
     },
@@ -1117,6 +1148,7 @@
         "api"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 287
     },
@@ -1149,6 +1181,7 @@
         "investigate"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 284
     },
@@ -1179,6 +1212,7 @@
         "worst case"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 292
     },
@@ -1209,6 +1243,7 @@
         "feedback"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 311
     },
@@ -1243,6 +1278,7 @@
         "ship it"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 303
     },
@@ -1274,6 +1310,7 @@
         "refactor review"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 292
     },
@@ -1304,6 +1341,7 @@
         "coverage of criteria"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 285
     },
@@ -1341,6 +1379,7 @@
         "fan-out"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 860
     },
@@ -1372,6 +1411,7 @@
         "audit"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 296
     },
@@ -1407,6 +1447,7 @@
         "report"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 264
     },
@@ -1440,6 +1481,7 @@
         "pass along"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 277
     },
@@ -1473,6 +1515,7 @@
         "claim"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 507
     },
@@ -1507,6 +1550,7 @@
         "escalate"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 325
     },
@@ -1545,8 +1589,95 @@
         "checks"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 559
+    },
+    "shared/project-structure": {
+      "agents": [
+        "analyst",
+        "builder",
+        "reviewer"
+      ],
+      "conflicts": [],
+      "dependencies": [
+        "shared/evidence"
+      ],
+      "description": "Audit and reorganize a project's folder structure to best practice - framework conventions first, a small root, feature folders over type folders, one naming and test convention - moved in small, approved, proven batches with no behaviour change.",
+      "domains": [
+        "project-layout"
+      ],
+      "has_tests": false,
+      "name": "shared/project-structure",
+      "path": "skills/shared/project-structure/SKILL.md",
+      "priority": 7,
+      "triggers": [
+        "folder structure",
+        "project structure",
+        "directory structure",
+        "directory layout",
+        "folder layout",
+        "file layout",
+        "repo layout",
+        "project layout",
+        "codebase layout",
+        "repo root",
+        "root directory",
+        "top-level files",
+        "top of the project",
+        "feature folders",
+        "file organization",
+        "folder organization",
+        "project files",
+        "files by domain",
+        "files by feature",
+        "files by type",
+        "next to the source",
+        "next to the code",
+        "colocation"
+      ],
+      "version": "1.0.0",
+      "weak_context": [
+        "folder",
+        "subfolder",
+        "directory",
+        "directories",
+        "dir",
+        "dirs",
+        "repo",
+        "monorepo",
+        "codebase",
+        "src"
+      ],
+      "weak_triggers": [
+        "organiz",
+        "organis",
+        "reorganiz",
+        "reorganis",
+        "restructur",
+        "rearrang",
+        "consolidat",
+        "flatten",
+        "standardiz",
+        "tidy",
+        "declutter",
+        "clean up",
+        "cleanup",
+        "split",
+        "colocate",
+        "move",
+        "arrange",
+        "sort",
+        "group",
+        "disorganized",
+        "messy",
+        "dumping ground",
+        "out of hand",
+        "by domain",
+        "by type",
+        "by feature"
+      ],
+      "words": 879
     },
     "shared/safe-tool-use": {
       "agents": [
@@ -1582,6 +1713,7 @@
         "credentials"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 408
     },
@@ -1614,6 +1746,7 @@
         "staff engineer"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 540
     },
@@ -1647,6 +1780,7 @@
         "which one"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 339
     },
@@ -1683,6 +1817,7 @@
         "rest of"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 402
     },
@@ -1717,6 +1852,7 @@
         "does it work"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 322
     },
@@ -1747,6 +1883,7 @@
         "smoke test"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 320
     },
@@ -1780,6 +1917,7 @@
         "unicode"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 384
     },
@@ -1811,6 +1949,7 @@
         "error output"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 334
     },
@@ -1841,6 +1980,7 @@
         "seam"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 359
     },
@@ -1871,6 +2011,7 @@
         "re-run tests"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 320
     },
@@ -1899,6 +2040,7 @@
         "how should I test"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 385
     },
@@ -1928,6 +2070,7 @@
         "write a test"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 353
     },
@@ -1959,6 +2102,7 @@
         "test function"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 304
     },
@@ -1990,6 +2134,7 @@
         "is it done"
       ],
       "version": "1.0.0",
+      "weak_context": [],
       "weak_triggers": [],
       "words": 220
     }

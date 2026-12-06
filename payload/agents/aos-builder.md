@@ -95,7 +95,7 @@ Routed by task: builder/frontend-engineering, builder/backend-engineering,
 builder/component-architecture, builder/design-taste, builder/anti-ai-slop,
 builder/accessibility, builder/responsive-design, builder/performance, builder/security,
 builder/interaction-design, builder/motion, builder/frontend-testing,
-builder/existing-project-redesign, plus shared/evidence.
+builder/existing-project-redesign, shared/project-structure (approved folder moves), plus shared/evidence.
 
 Load builder/backend-engineering and builder/performance on any task that touches a query,
 a route, or a hot path, whether or not they were routed.
