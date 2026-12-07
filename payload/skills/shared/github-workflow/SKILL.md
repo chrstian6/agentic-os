@@ -34,7 +34,8 @@ branch shape (a `feat/<project>` branch, a per-task branch), the repo wins.
 5. **Hotfix** (the base's build, deploy or CI is red, or production errors): branch from
    `origin/<base>`, never from the batch branch, fix only that, one PR now. The owner asking
    for a PR now is the other exception.
-6. No owner reachable (unattended run): keep committing, never open the PR; report.
+6. No owner reachable (unattended run): keep committing, never open the batch PR; report.
+   A hotfix still follows step 5.
 7. At the end of every turn, report the batch branch and what is on it but not shipped.
 
 One batch branch per checkout. A second session working at the same time uses its own

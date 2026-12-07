@@ -353,7 +353,7 @@ def build_context(root, prompt, session_id=None, reserve=0):
                        "does not apply, and say why.")
         out.append("\nGuards run automatically on every command and write. "
                    "Before reporting done, run the completion audit. Unless the repo's rules say "
-                   "otherwise, git work goes on ONE batch branch: commit each task there; open no PR "
+                   "otherwise, git work goes on ONE batch branch (closed once its PR exists): commit each task there; open no PR "
                    "and merge nothing into the base until the owner says ship. Every PR into the base "
                    "runs CI. A hotfix for a red base branches from the base, not the batch. Report the "
                    "branch and what is not shipped yet; at ship time, one PR, merged, with its link.")
