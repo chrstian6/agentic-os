@@ -1563,7 +1563,7 @@
       ],
       "conflicts": [],
       "dependencies": [],
-      "description": "Run branches, pull requests, CI, reviews and merges the way a senior engineer does - small PRs, never merge red, verify the pushed state, and never leave a PR to go stale.",
+      "description": "Run branches, pull requests, CI, reviews and merges the way a senior engineer does - one PR per batch, never merge red, verify the pushed state, and never leave a PR to go stale.",
       "domains": [
         "git",
         "github",
@@ -1591,7 +1591,7 @@
       "version": "1.0.0",
       "weak_context": [],
       "weak_triggers": [],
-      "words": 559
+      "words": 717
     },
     "shared/project-structure": {
       "agents": [

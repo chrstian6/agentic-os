@@ -1,6 +1,6 @@
 ---
 name: shared/github-workflow
-description: Run branches, pull requests, CI, reviews and merges the way a senior engineer does - small PRs, never merge red, verify the pushed state, and never leave a PR to go stale.
+description: Run branches, pull requests, CI, reviews and merges the way a senior engineer does - one PR per batch, never merge red, verify the pushed state, and never leave a PR to go stale.
 agents: [orchestrator, builder, repairer, reviewer]
 domains: [git, github, delivery]
 triggers: [pull request, pr, merge, branch, github, gh, ci, rebase, conflict, review comment, push, stale pr, checks]
@@ -15,18 +15,33 @@ version: 1.0.0
 Repo rules win over this file: required reviews, protected branches, who may run git.
 Read `CLAUDE.md` and the repo's contributing rules before the first git command.
 
+## One PR per batch
+
+Every PR into the base runs the CI pipeline, so a PR per small change burns a full run each.
+Changes go on one batch branch and ship as one PR:
+
+1. The first task that needs git cuts the batch branch from the up-to-date base:
+   `git fetch origin && git switch -c batch/<topic> origin/<base>`. Later tasks reuse it.
+2. Each task is one commit (one concern per commit, not per PR). Pushing the branch is fine;
+   no PR yet.
+3. Open the PR only when the owner says ship, or the agreed batch is done. Merge the base in
+   first, run the project's full local gate, then review and merge (below).
+4. Exceptions: dev or production is broken (hotfix PR now), or the owner asks for a PR now.
+5. At the end of every turn, report the batch branch and what is on it but not shipped.
+
+A sliced project is the same rule: slices merge locally into the project branch, one PR.
+
 ## Before new work
 
-1. `gh pr list --author @me --state open` - finish, merge or close what is open first.
-   A new PR on top of a stale one doubles the merge debt.
+1. `gh pr list --author @me --state open` and the local branches - reuse the open batch
+   branch; finish or close a stale PR before starting another.
 2. `git status` - a dirty tree is someone's work. Do not stash, reset or switch over it.
-3. Branch from the up-to-date base: `git fetch origin && git switch -c <type>/<topic> origin/<base>`.
-   One branch per task. Resolve the base with
+3. No batch branch yet: cut one as above. Resolve the base with
    `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name` when unsure.
 
 ## While working
 
-- Small PRs: one concern, reviewable in one sitting. Split unrelated changes.
+- One concern per commit, so the batch PR reads commit by commit.
 - Stage by path (`git add <files>`), never `git add -A` on a tree you did not fully write.
 - Commit messages say why, not what. Follow the repo's attribution lines.
 - Never force-push a shared branch. On your own branch use `--force-with-lease`, never `--force`.
