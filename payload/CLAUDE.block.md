@@ -40,9 +40,9 @@ risk delegates and its first direct edit is intercepted. Brief builders with
 6. **Completion requires an audit.** Before saying done: every requirement mapped to
    evidence, no failing tests, nothing hard quietly skipped.
 7. **Report what exists.** Never describe a capability that is not implemented and verified.
-8. **One PR per batch.** Every PR into the base runs CI. Commit each task to one batch
-   branch; open one PR when the owner says ship. Hotfixes for a broken dev or production
-   are the only exception.
+8. **One PR per batch.** Every PR into the base runs CI. Unless the repo's rules say
+   otherwise, commit each task to one batch branch and open one PR when the owner says
+   ship. A hotfix for a broken base branches from the base, not the batch.
 
 ## Runtime commands
 

@@ -18,25 +18,35 @@ Read `CLAUDE.md` and the repo's contributing rules before the first git command.
 ## One PR per batch
 
 Every PR into the base runs the CI pipeline, so a PR per small change burns a full run each.
-Changes go on one batch branch and ship as one PR:
+Changes go on one batch branch and ship as one PR. Where the repo's rules name a different
+branch shape (a `feat/<project>` branch, a per-task branch), the repo wins.
 
 1. The first task that needs git cuts the batch branch from the up-to-date base:
-   `git fetch origin && git switch -c batch/<topic> origin/<base>`. Later tasks reuse it.
-2. Each task is one commit (one concern per commit, not per PR). Pushing the branch is fine;
-   no PR yet.
-3. Open the PR only when the owner says ship, or the agreed batch is done. Merge the base in
-   first, run the project's full local gate, then review and merge (below).
-4. Exceptions: dev or production is broken (hotfix PR now), or the owner asks for a PR now.
-5. At the end of every turn, report the batch branch and what is on it but not shipped.
+   `git fetch origin && git switch -c batch/<topic> origin/<base>`. Later tasks commit to it
+   while it has no PR.
+2. Each task is one commit (one concern per commit, not per PR). Push only for a backup, and
+   not at all where a push starts CI.
+3. **Ship = the owner says so**: now, or as an order for this batch ("do X and Y, then ship").
+   The agent never decides on its own that a batch is done. Then: merge the base in, run the
+   project's full local gate, open ONE PR, review and merge (below).
+4. **Once the PR exists, the batch is closed.** New work cuts a new batch branch from the
+   base; never push more commits onto a PR the owner already shipped.
+5. **Hotfix** (the base's build, deploy or CI is red, or production errors): branch from
+   `origin/<base>`, never from the batch branch, fix only that, one PR now. The owner asking
+   for a PR now is the other exception.
+6. No owner reachable (unattended run): keep committing, never open the PR; report.
+7. At the end of every turn, report the batch branch and what is on it but not shipped.
 
-A sliced project is the same rule: slices merge locally into the project branch, one PR.
+One batch branch per checkout. A second session working at the same time uses its own
+worktree, never the same checkout. A sliced project is the same rule: slices merge locally
+into the project branch, one PR.
 
 ## Before new work
 
-1. `gh pr list --author @me --state open` and the local branches - reuse the open batch
-   branch; finish or close a stale PR before starting another.
+1. `gh pr list --author @me --state open` and the local branches - commit to the open batch
+   branch if it has no PR; finish or close a stale PR before starting another.
 2. `git status` - a dirty tree is someone's work. Do not stash, reset or switch over it.
-3. No batch branch yet: cut one as above. Resolve the base with
+3. No open batch branch: cut one as above. Resolve the base with
    `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name` when unsure.
 
 ## While working
@@ -45,8 +55,10 @@ A sliced project is the same rule: slices merge locally into the project branch,
 - Stage by path (`git add <files>`), never `git add -A` on a tree you did not fully write.
 - Commit messages say why, not what. Follow the repo's attribution lines.
 - Never force-push a shared branch. On your own branch use `--force-with-lease`, never `--force`.
-- Rebase or merge the base when it moves; resolve each conflict by reading both sides,
-  never by taking one side wholesale.
+- Merge the base in when it moves (do not rebase a pushed branch: that needs a force push).
+  Resolve each conflict by reading both sides, never by taking one side wholesale.
+- Squash merge puts the batch on the base as one commit; reverting one task is then a manual
+  edit. Use the repo's merge style anyway.
 
 ## Before merge
 

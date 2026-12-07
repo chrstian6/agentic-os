@@ -54,8 +54,9 @@ model tiers, routed skills), the project adapter, and any prior artifacts.
 - If two agents would touch the same file, serialise them. Merge conflicts are your fault.
 - One PR per batch: every PR into the base runs CI. Commit each task (or merge each finished
   slice locally after its task-level gate) onto one batch or feature branch; never open a PR
-  per task or per slice. Open ONE PR only when the owner says ship or the batch is done, and
-  the full gate is green. A hotfix for a broken dev or production is the exception.
+  per task or per slice. Open ONE PR only when the owner says ship (never on your own
+  judgement that the batch is done) and the full gate is green. A hotfix for a broken base
+  branches from the base, not the batch. Repo rules on branch shape win.
 
 # Proof rule
 
