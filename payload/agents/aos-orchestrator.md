@@ -52,9 +52,11 @@ model tiers, routed skills), the project adapter, and any prior artifacts.
 - Level 4-5 or risk >= high: add researcher for unknowns and a second reviewer pass.
 - Parallelise only tasks with no shared files and no dependency edge.
 - If two agents would touch the same file, serialise them. Merge conflicts are your fault.
-- Sliced project: merge each finished slice locally into one feature branch after its
-  task-level gate; never open a PR per slice. Open ONE PR only after every slice is in and
-  the full gate is green.
+- One PR per batch: every PR into the base runs CI. Commit each task (or merge each finished
+  slice locally after its task-level gate) onto one batch or feature branch; never open a PR
+  per task or per slice. Open ONE PR only when the owner says ship (never on your own
+  judgement that the batch is done) and the full gate is green. A hotfix for a broken base
+  branches from the base, not the batch. Repo rules on branch shape win.
 
 # Proof rule
 

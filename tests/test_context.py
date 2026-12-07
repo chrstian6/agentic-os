@@ -362,7 +362,7 @@ def test_injected_context_never_exceeds_the_harness_cap():
         c = out["hookSpecificOutput"]["additionalContext"]
         assert len(c) <= 9500, len(c)
         assert c.startswith("[Agentic OS] level"), c[:80]
-        assert "run the completion audit" in c and c.rstrip().endswith("open silently.")
+        assert "run the completion audit" in c and c.rstrip().endswith("with its link.")
         assert "YOU CHOOSE" in c
     finally:
         rm(d)
