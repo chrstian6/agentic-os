@@ -36,6 +36,36 @@ def _stale_prs(cwd):
         return ""
 
 
+def _code_graph(cwd):
+    """One line naming a graphify graph at the repo root, and whether HEAD moved after it was built."""
+    try:
+        top = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=cwd,
+                             capture_output=True, text=True, timeout=2)
+        base = top.stdout.strip() if top.returncode == 0 else cwd
+        graph = os.path.join(base, "graphify-out", "graph.json")
+        if not os.path.isfile(graph):
+            return ""
+        built = os.path.getmtime(graph)
+        line = ("Code graph: graphify-out/graph.json (built %s). Query it before grep "
+                "(skill shared/codebase-graph)." % time.strftime("%Y-%m-%d", time.localtime(built)))
+        # The reflog dates when HEAD last moved HERE (commit, pull, checkout); a commit's own
+        # date misses a pull of older commits or a switch to an older branch.
+        moved = []
+        for args in (["log", "-g", "-1", "--date=unix", "--format=%gd"],
+                     ["log", "-1", "--format=%ct"]):
+            r = subprocess.run(["git"] + args, cwd=base, capture_output=True, text=True, timeout=2)
+            out = r.stdout.strip().rstrip("}").rsplit("{", 1)[-1]
+            if r.returncode == 0 and out.isdigit():
+                moved.append(int(out))
+        if moved and max(moved) > built:
+            line += " It is older than the checkout; ask the owner before rebuilding."
+        if not shutil.which("graphify"):
+            line += " The graphify command is not installed."
+        return line
+    except Exception:
+        return ""
+
+
 def _forget_seen(root, sid):
     """Compaction and /clear drop the skill text from context; the prompt hook must
     re-send it instead of naming it as 'still in force'."""
@@ -126,6 +156,9 @@ def main():
     pr = _stale_prs(cwd)
     if pr:
         bits.append(pr)
+    graph = _code_graph(cwd)
+    if graph:
+        bits.append(graph)
     try:
         from runtime import memlint, paths
         proj = paths.project_root(root)
