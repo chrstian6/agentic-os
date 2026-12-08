@@ -11,13 +11,14 @@ SKILL = "shared/codebase-graph"
 GRAPH_QUESTIONS = (
     "what calls place_bid",
     "where is it defined, the invoice total helper",
-    "how does the checkout flow connect to the payments module",
+    "what calls the payments module from checkout",
     "trace the data flow from the bid form to the database",
     "explain the architecture of the auction close service",
     "which files depend on lib/auth",
     "what depends on the orders repository",
     "find every caller of getUser",
-    "map how the notification outbox connects to the worker",
+    "what uses the notification outbox",
+    "who uses the orders repository",
     "query the knowledge graph for the bidding engine",
     "use graphify to find how listings reach the search index",
 )
@@ -38,6 +39,10 @@ UNRELATED = (
     "fix the typo where is misspelled",
     "how does the countdown animation feel",
     "which files changed in this PR",
+    "fix the eslint error: x is defined but never used",
+    "the variable is defined twice in this file",
+    "the app connects to the database slowly",
+    "fix the websocket that fails to connect to the server",
 )
 
 

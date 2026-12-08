@@ -3,7 +3,7 @@ name: shared/codebase-graph
 description: When a graphify knowledge graph of the project exists, answer what-calls, what-depends-on, data-flow and architecture questions from it before grepping - then confirm each answer in the file it names. Never build the graph unasked.
 agents: [orchestrator, analyst, builder, repairer, reviewer]
 domains: [codebase-graph]
-triggers: [what calls, who calls, caller of, callers of, every caller, what imports, who imports, which files import, which files depend, which files use, what depends on, dependents of, where is it defined, is defined, data flow, architecture of, connects to, connect to, knowledge graph, graphify, graph.json, code graph, call graph, dependency graph]
+triggers: [what calls, who calls, caller of, callers of, every caller, what imports, who imports, which files import, which files depend, which files use, what depends on, dependents of, who uses, what uses, where is it defined, data flow, architecture of, knowledge graph, graphify, graph.json, code graph, call graph, dependency graph]
 dependencies: [shared/evidence]
 conflicts: []
 priority: 6
