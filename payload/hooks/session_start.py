@@ -37,7 +37,7 @@ def _stale_prs(cwd):
 
 
 def _code_graph(cwd):
-    """One line naming a graphify graph at the repo root, and whether the last commit is newer."""
+    """One line naming a graphify graph at the repo root, and whether HEAD moved after it was built."""
     try:
         top = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=cwd,
                              capture_output=True, text=True, timeout=2)
@@ -48,11 +48,17 @@ def _code_graph(cwd):
         built = os.path.getmtime(graph)
         line = ("Code graph: graphify-out/graph.json (built %s). Query it before grep "
                 "(skill shared/codebase-graph)." % time.strftime("%Y-%m-%d", time.localtime(built)))
-        last = subprocess.run(["git", "log", "-1", "--format=%ct"], cwd=base,
-                              capture_output=True, text=True, timeout=2)
-        if last.returncode == 0 and last.stdout.strip() and int(last.stdout) > built:
-            line += (" It is older than the last commit: confirm every answer in the file, and "
-                     "ask the owner before rebuilding.")
+        # The reflog dates when HEAD last moved HERE (commit, pull, checkout); a commit's own
+        # date misses a pull of older commits or a switch to an older branch.
+        moved = []
+        for args in (["log", "-g", "-1", "--date=unix", "--format=%gd"],
+                     ["log", "-1", "--format=%ct"]):
+            r = subprocess.run(["git"] + args, cwd=base, capture_output=True, text=True, timeout=2)
+            out = r.stdout.strip().rstrip("}").rsplit("{", 1)[-1]
+            if r.returncode == 0 and out.isdigit():
+                moved.append(int(out))
+        if moved and max(moved) > built:
+            line += " It is older than the checkout; ask the owner before rebuilding."
         if not shutil.which("graphify"):
             line += " The graphify command is not installed."
         return line

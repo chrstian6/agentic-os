@@ -1455,7 +1455,6 @@
       "agents": [
         "orchestrator",
         "analyst",
-        "researcher",
         "builder",
         "repairer",
         "reviewer"
@@ -1464,7 +1463,7 @@
       "dependencies": [
         "shared/evidence"
       ],
-      "description": "When a graphify knowledge graph of the project exists, answer where-is, what-calls, depends-on and architecture questions from it before grepping - then confirm each answer in the file it names. Never build the graph unasked.",
+      "description": "When a graphify knowledge graph of the project exists, answer what-calls, what-depends-on, data-flow and architecture questions from it before grepping - then confirm each answer in the file it names. Never build the graph unasked.",
       "domains": [
         "codebase-graph"
       ],
@@ -1478,13 +1477,17 @@
         "caller of",
         "callers of",
         "every caller",
-        "where is",
-        "which files",
+        "what imports",
+        "who imports",
+        "which files import",
+        "which files depend",
+        "which files use",
         "what depends on",
         "dependents of",
+        "where is it defined",
+        "is defined",
         "data flow",
         "architecture of",
-        "how does the",
         "connects to",
         "connect to",
         "knowledge graph",
@@ -1497,7 +1500,7 @@
       "version": "1.0.0",
       "weak_context": [],
       "weak_triggers": [],
-      "words": 301
+      "words": 365
     },
     "shared/context-minimization": {
       "agents": [
