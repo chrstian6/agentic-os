@@ -5,3 +5,5 @@ MANUAL.md
 __pycache__/
 *.pyc
 .DS_Store
+# graphify knowledge graph (rebuildable, local)
+graphify-out/
