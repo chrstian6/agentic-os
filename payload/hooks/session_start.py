@@ -36,6 +36,30 @@ def _stale_prs(cwd):
         return ""
 
 
+def _code_graph(cwd):
+    """One line naming a graphify graph at the repo root, and whether the last commit is newer."""
+    try:
+        top = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=cwd,
+                             capture_output=True, text=True, timeout=2)
+        base = top.stdout.strip() if top.returncode == 0 else cwd
+        graph = os.path.join(base, "graphify-out", "graph.json")
+        if not os.path.isfile(graph):
+            return ""
+        built = os.path.getmtime(graph)
+        line = ("Code graph: graphify-out/graph.json (built %s). Query it before grep "
+                "(skill shared/codebase-graph)." % time.strftime("%Y-%m-%d", time.localtime(built)))
+        last = subprocess.run(["git", "log", "-1", "--format=%ct"], cwd=base,
+                              capture_output=True, text=True, timeout=2)
+        if last.returncode == 0 and last.stdout.strip() and int(last.stdout) > built:
+            line += (" It is older than the last commit: confirm every answer in the file, and "
+                     "ask the owner before rebuilding.")
+        if not shutil.which("graphify"):
+            line += " The graphify command is not installed."
+        return line
+    except Exception:
+        return ""
+
+
 def _forget_seen(root, sid):
     """Compaction and /clear drop the skill text from context; the prompt hook must
     re-send it instead of naming it as 'still in force'."""
@@ -126,6 +150,9 @@ def main():
     pr = _stale_prs(cwd)
     if pr:
         bits.append(pr)
+    graph = _code_graph(cwd)
+    if graph:
+        bits.append(graph)
     try:
         from runtime import memlint, paths
         proj = paths.project_root(root)
