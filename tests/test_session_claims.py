@@ -132,11 +132,88 @@ def test_cli_lists_live_claims():
         rm(d)
 
 
+def test_a_path_in_another_checkout_is_claimed_there_not_dropped():
+    """The orchestrator runs in the main checkout and edits a worktree by absolute path."""
+    d = _repo()
+    wt = d + "-wt"
+    try:
+        _git(d, "worktree", "add", "-q", wt, "-b", "other")
+        _edit("sess-one", d, os.path.join(wt, "a.py"))       # cwd is the main checkout
+        ctx = _pre("sess-two", d, os.path.join(d, "a.py")).get("additionalContext", "")
+        assert "a.py" in ctx and "sess-one"[:8] in ctx, ctx
+    finally:
+        rm(wt)
+        rm(d)
+
+
+def test_a_relative_path_is_resolved_against_cwd():
+    d = _repo()
+    try:
+        sub = os.path.join(d, "sub")
+        os.makedirs(sub)
+        _edit("sess-one", sub, "b.py")
+        data = json.load(open(_claims_file(d)))
+        assert "sub/b.py" in data["sess-one"]["files"], data
+    finally:
+        rm(d)
+
+
+def test_concurrent_writers_keep_every_claim():
+    d = _repo()
+    try:
+        code = ("import sys; sys.path.insert(0, %r); from runtime import claims; "
+                "claims.record(%r, sys.argv[1], %r)" % (PAYLOAD, d, os.path.join(d, "a.py")))
+        procs = [subprocess.Popen(["python3", "-c", code, "s%02d" % i], env=GIT_ENV)
+                 for i in range(20)]
+        assert all(p.wait() == 0 for p in procs)
+        data = json.load(open(_claims_file(d)))
+        assert len(data) == 20, sorted(data)
+    finally:
+        rm(d)
+
+
+def test_the_warning_dates_the_file_not_the_sessions_last_write():
+    d = _repo()
+    try:
+        _edit("sess-one", d, os.path.join(d, "a.py"))
+        path = _claims_file(d)
+        data = json.load(open(path))
+        data["sess-one"]["files"]["a.py"] = time.time() - 90 * 60
+        json.dump(data, open(path, "w"))
+        _edit("sess-one", d, os.path.join(d, "c.py"))
+        ctx = _pre("sess-two", d, os.path.join(d, "a.py")).get("additionalContext", "")
+        assert "90m ago" in ctx, ctx
+        assert "will proceed" in ctx and "subagent" in ctx, ctx
+    finally:
+        rm(d)
+
+
+def test_cli_survives_a_malformed_store():
+    d = _repo()
+    try:
+        _edit("sess-one", d, os.path.join(d, "a.py"))
+        path = _claims_file(d)
+        data = json.load(open(path))
+        data["sess-one"]["at"] = "yesterday"
+        json.dump(data, open(path, "w"))
+        r = subprocess.run([os.path.join(PAYLOAD, "bin", "aos"), "claims"], cwd=d,
+                           capture_output=True, text=True, env=dict(GIT_ENV, AOS_HOME=PAYLOAD))
+        assert r.returncode == 0 and "a.py" in r.stdout, r
+    finally:
+        rm(d)
+
+
 def test_skill_routes_on_coordination_and_says_the_rules():
     for task in ("tell the other session I am editing the bid panel",
-                 "another session claimed this file", "coordinate with the parallel session"):
+                 "another session claimed this file", "two sessions in parallel worktrees",
+                 "what does aos claims show"):
         assert SKILL in router.route(task, agent="orchestrator")["loaded"], task
-    assert SKILL not in router.route("fix the session cookie expiry", agent="builder")["loaded"]
+    for task in ("fix the session cookie expiry", "review insurance claims processing module",
+                 "the claims in the README are wrong", "fix bug in claims.py",
+                 "coordinate with the team on the API design"):
+        assert SKILL not in router.route(task, agent="orchestrator")["loaded"], task
+    s = open(os.path.join(PAYLOAD, "skills", "shared", "cross-session", "SKILL.md")).read()
+    assert s.index("subagent") < s.index("SendMessage` to that session"), "subagent rule first"
     s = open(os.path.join(PAYLOAD, "skills", "shared", "cross-session", "SKILL.md")).read()
     for clause in ("ListAgents", "SendMessage", "aos claims", "not the owner's approval",
                    "Never forward an approval", "warning, not a block"):

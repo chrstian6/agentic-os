@@ -1556,21 +1556,22 @@
         "another session",
         "other sessions",
         "parallel session",
+        "sessions in parallel",
+        "parallel worktrees",
         "cross-session",
         "cross session",
         "sessions talk",
         "message the session",
         "tell the session",
-        "coordinate with",
         "claimed by",
-        "claims",
+        "aos claims",
         "ListAgents",
         "SendMessage"
       ],
       "version": "1.0.0",
       "weak_context": [],
       "weak_triggers": [],
-      "words": 296
+      "words": 319
     },
     "shared/evidence": {
       "agents": [
