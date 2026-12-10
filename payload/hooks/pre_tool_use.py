@@ -220,6 +220,19 @@ def handback_gate(root, data):
     return gap
 
 
+def _claim_warning(root, data, ti):
+    """Another session edited this file recently: say so, and let the edit through."""
+    try:
+        from runtime import claims
+        text = claims.warning(data.get("cwd"), data.get("session_id"),
+                              ti.get("file_path") or ti.get("notebook_path") or "")
+        if text:
+            _boot.emit({"hookSpecificOutput": {"hookEventName": "PreToolUse",
+                                               "additionalContext": text}})
+    except Exception as exc:
+        _boot.note_error(root, "claims.warning", exc)
+
+
 def main():
     """Hook mode (default): emit a JSON permission decision, exit 0.
 
@@ -261,11 +274,11 @@ def main():
     elif not verdict and tool in WRITE_TOOLS:
         verdict = guards.check_path_write(ti.get("file_path") or ti.get("notebook_path") or "")
         verdict.setdefault("matches", [])
-    if not verdict:
+    if not verdict or verdict["action"] == "ALLOW":
+        if tool in WRITE_TOOLS and not guard_mode:
+            _claim_warning(root, data, ti)
         return 0
     action = verdict["action"]
-    if action == "ALLOW":
-        return 0
     if guard_mode:
         sys.stderr.write("[agentic-os] %s: %s\n" % (action, verdict.get("reason", "")))
         return 2

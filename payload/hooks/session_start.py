@@ -160,6 +160,13 @@ def main():
     if graph:
         bits.append(graph)
     try:
+        from runtime import claims
+        busy = claims.summary(cwd, sid)
+        if busy:
+            bits.append(busy)
+    except Exception as exc:
+        _boot.note_error(root, "claims.summary", exc)
+    try:
         from runtime import memlint, paths
         proj = paths.project_root(root)
         count, version = memlint.installed_facts(root)

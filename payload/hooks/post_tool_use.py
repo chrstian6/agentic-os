@@ -32,7 +32,17 @@ def main():
     with open(path, "a") as fh:
         fh.write(json.dumps(rec) + "\n")
     _rotate(path)
+    if rec["ok"] and rec.get("path") and data.get("tool_name") in WRITE_TOOLS:
+        try:
+            from runtime import claims
+            claims.record(data.get("cwd"), data.get("session_id"),
+                          ti.get("file_path") or ti.get("notebook_path"))
+        except Exception as exc:
+            _boot.note_error(root, "claims.record", exc)
     return 0
+
+
+WRITE_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
 
 
 MAX_EVENTS = 2000

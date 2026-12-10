@@ -130,11 +130,23 @@ def main(argv=None):
     p.add_argument("action", choices=["status", "index", "search", "selftest"],
                    nargs="?", default="status")
     p.add_argument("args", nargs="*")
+    sub.add_parser("claims", help="which sessions edited which files in this repo (last 2h)")
 
     a = ap.parse_args(argv)
     if not a.cmd:
         ap.print_help()
         return 2
+
+    if a.cmd == "claims":
+        from runtime import claims
+        rows = claims.others(os.getcwd(), None)
+        for c in rows:
+            print(claims.describe(c))
+            for f in sorted(c["files"], key=lambda f: -c["files"][f]):
+                print("  " + f)
+        if not rows:
+            print("No session edited a file in this repo in the last 2h.")
+        return 0
 
     if a.cmd == "skills":
         reg = router.load_registry()
