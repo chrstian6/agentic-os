@@ -6,11 +6,15 @@ top level so the same file in two worktrees compares equal. The repo is found fr
 edited file's own folder, not the session's cwd: an orchestrator in the main checkout
 edits a worktree by absolute path.
 """
-import fcntl
 import json
 import os
 import subprocess
 import time
+
+try:
+    import fcntl
+except ImportError:          # Windows: no flock
+    fcntl = None
 
 TTL = 2 * 3600            # a file counts as claimed for 2h after its last edit
 MAX_FILES = 50            # per session, newest kept
@@ -72,7 +76,7 @@ def _live(data, now):
     for sid, c in data.items():
         if not isinstance(c, dict) or not isinstance(c.get("files"), dict):
             continue
-        files = {f: t for f, t in c["files"].items() if _num(t) and now - t < TTL}
+        files = {f: t for f, t in c["files"].items() if _num(t) and 0 <= now - t < TTL}
         if files:
             out[sid] = dict(c, files=files, at=max(files.values()))
     return out
@@ -87,7 +91,9 @@ def record(cwd, sid, path, now=None):
     now = now or time.time()
     # Every session and worktree writes this one file: serialise the read-modify-write.
     with open(store + ".lock", "a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        if fcntl:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        # ponytail: no lock on Windows; add msvcrt.locking if claims run there.
         data = _live(_load(store), now)
         mine = data.get(sid) or {"files": {}}
         mine["files"][rel] = now

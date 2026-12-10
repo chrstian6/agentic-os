@@ -203,7 +203,25 @@ def test_cli_survives_a_malformed_store():
         rm(d)
 
 
+def test_infinite_and_future_times_are_skipped_not_fatal():
+    d = _repo()
+    try:
+        f = os.path.join(d, "a.py")
+        _edit("sess-one", d, f)
+        path = _claims_file(d)
+        data = json.load(open(path))
+        data["sess-bad"] = {"files": {"a.py": float("inf")}, "at": 1}
+        data["sess-future"] = {"files": {"a.py": time.time() + 10 ** 9}, "at": 1}
+        json.dump(data, open(path, "w"))
+        ctx = _pre("sess-two", d, f).get("additionalContext", "")
+        assert "sess-one"[:8] in ctx and "sess-bad" not in ctx and "sess-fut" not in ctx, ctx
+    finally:
+        rm(d)
+
+
 def test_skill_routes_on_coordination_and_says_the_rules():
+    assert SKILL not in router.route("run parallel worktrees for the build",
+                                     agent="orchestrator")["loaded"]
     for task in ("tell the other session I am editing the bid panel",
                  "another session claimed this file", "two sessions in parallel worktrees",
                  "what does aos claims show"):
