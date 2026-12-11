@@ -78,6 +78,20 @@ This writes the following:
 Nothing else is touched. Your plugins, skills, agents, statusline, permissions and model
 settings stay exactly as they are.
 
+### Quickest: answer four questions
+
+With the plugin added (Option C), type `/agentic-os:setup` in Claude Code. It asks where to
+install (this project, every project, or only the command), the agent mode (single or
+multi), the models (cost: Sonnet builders and Opus review; quality: Opus for both) and
+whether to link an Obsidian vault for memory. Then it runs:
+
+```bash
+agentic-os setup --project <path> --mode single|multi --models cost|quality [--vault <path> --vault-folder <name>]
+```
+
+You can run that command yourself too. The answers go into `config/`, so they survive
+updates, and the model choice is written into the agents on every update.
+
 ### Option C: add the `/aos` command as a Claude Code plugin
 
 In Claude Code, run:

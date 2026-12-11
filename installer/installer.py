@@ -10,6 +10,7 @@ import functools
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 import time
@@ -57,6 +58,13 @@ def dist_root():
             pass
     return here
 
+
+# Onboarding: "cost" runs builders on sonnet and keeps review on opus; "quality" is the
+# shipped default, opus builders.
+MODEL_PRESETS = {
+    "cost": {"model": "sonnet", "tier": "BALANCED"},
+    "quality": {"model": "opus", "tier": "DEEP"},
+}
 
 def sha(path):
     h = hashlib.sha256()
@@ -182,6 +190,7 @@ class Install(object):
                 continue
             dp = os.path.join(agents_dir, n)
             shutil.copy2(os.path.join(src, "agents", n), dp)
+            self._apply_agent_model(dp, n[4:-3])
             files[self._rel(dp)] = sha(dp)
 
         # native entry skill
@@ -240,6 +249,45 @@ class Install(object):
 
     def is_home_install(self):
         return os.path.abspath(self.project) == os.path.abspath(os.path.expanduser("~"))
+
+    def _apply_agent_model(self, path, role):
+        """config/models.json `agent_models` picks a role's model; it survives updates
+        because config/ is preserved, where an edit to the agent file is overwritten."""
+        try:
+            with open(os.path.join(self.root, "config", "models.json"), encoding="utf-8") as fh:
+                model = (json.load(fh).get("agent_models") or {}).get(role)
+        except (OSError, ValueError):
+            return
+        if not model:
+            return
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(re.sub(r"^model: .*$", "model: %s" % model, text, count=1, flags=re.M))
+
+    def configure(self, mode=None, models=None, vault=None, folder=None):
+        """Write the onboarding answers into config/. Edited configs survive updates."""
+        def edit(name, change):
+            path = os.path.join(self.root, "config", name)
+            with open(path, encoding="utf-8") as fh:
+                cfg = json.load(fh)
+            change(cfg)
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump(cfg, fh, indent=2)
+                fh.write("\n")
+        if mode:
+            edit("auto.json", lambda c: c.__setitem__("agent_mode", mode))
+        if models:
+            builder = MODEL_PRESETS[models]
+            def set_models(c):
+                c["agent_models"] = {"builder": builder["model"]}
+                c["agent_preferred_tier"]["builder"] = builder["tier"]
+            edit("models.json", set_models)
+        if vault is not None:
+            def set_vault(c):
+                c["vault_root"] = vault
+                c["project_folder"] = folder or ""
+            edit("memory.json", set_vault)
 
     def portable_root(self):
         """The installation path as it should appear in committed files.
@@ -678,10 +726,41 @@ def drift(projects):
             "projects": rows}
 
 
+def setup(inst, a):
+    """Onboarding: install or update, write the answers, re-render agents, check health."""
+    vault = os.path.abspath(os.path.expanduser(a.vault)) if a.vault else None
+    if vault is not None and not os.path.isdir(vault):
+        print("setup refused: vault folder not found: %s" % vault, file=sys.stderr)
+        return 2
+    existing = inst.exists()
+    inst.install(update=existing)
+    inst.configure(mode=a.mode, models=a.models, vault=vault, folder=a.vault_folder)
+    inst.install(update=True)  # re-render agents from the new config
+    res = inst.doctor()
+    failed = [c for c in res["checks"] if not c["ok"]]
+    if a.json:
+        print(json.dumps({"doctor": res}, indent=2))
+        return 0 if res["ok"] else 1
+    log("", inst.quiet)
+    log("  Agentic OS set up in %s" % _short(inst.project), inst.quiet)
+    log("  mode %s, models %s, memory %s" % (a.mode or "unchanged", a.models or "unchanged",
+                                          vault or "unchanged"), inst.quiet)
+    for c in failed:
+        log("  FAIL %s - %s" % (c["check"], c["detail"]), inst.quiet)
+    if not failed:
+        log("", inst.quiet)
+        log("  NEXT", inst.quiet)
+        log("    1. Restart Claude Code so it loads the hooks.", inst.quiet)
+        log('    2. Try /agentic-os:aos plan "<a task>" (plugin) or .claude/agentic-os/bin/aos plan "<a task>".',
+            inst.quiet)
+        log("", inst.quiet)
+    return 0 if res["ok"] else 1
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="agentic-os", description="Agentic OS installer")
     ap.add_argument("command", choices=["install", "update", "uninstall", "doctor", "status",
-                                        "validate", "version", "drift"])
+                                        "validate", "version", "drift", "setup"])
     ap.add_argument("--project", default=os.getcwd())
     ap.add_argument("--projects", nargs="*", metavar="PATH",
                     help="drift: check several projects in one pass")
@@ -690,8 +769,15 @@ def main(argv=None):
     ap.add_argument("--quiet", action="store_true")
     ap.add_argument("--verbose", "-v", action="store_true",
                     help="install: print every health check, not just failures")
+    ap.add_argument("--mode", choices=["single", "multi"], help="setup: agent mode")
+    ap.add_argument("--models", choices=sorted(MODEL_PRESETS), help="setup: model preset")
+    ap.add_argument("--vault", help="setup: Obsidian vault folder for memory")
+    ap.add_argument("--vault-folder", default="", help="setup: this project's folder in the vault")
     a = ap.parse_args(argv)
     inst = Install(a.project, quiet=a.quiet or a.json)
+
+    if a.command == "setup":
+        return setup(inst, a)
 
     if a.command == "version":
         print(open(os.path.join(dist_root(), "payload", "VERSION"), encoding="utf-8").read().strip())
