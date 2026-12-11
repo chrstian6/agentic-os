@@ -200,3 +200,47 @@ def test_shipped_config_changes_still_reach_a_set_up_install():
             "models.json reads as a user edit, so upstream changes would be held back"
     finally:
         rm(d)
+
+
+def test_a_later_hand_edit_beats_the_setup_answer():
+    d = _project()
+    try:
+        assert _setup(d, "--mode", "multi") == 0
+        path = os.path.join(d, ".claude", "agentic-os", "config", "auto.json")
+        cfg = json.load(open(path))
+        cfg["agent_mode"] = "single"
+        json.dump(cfg, open(path, "w"))
+        installer.main(["update", "--project", d, "--quiet"])
+        assert _cfg(d, "auto.json")["agent_mode"] == "single", "update reverted the user's edit"
+    finally:
+        rm(d)
+
+
+def test_a_corrupt_setup_file_is_reported_not_silently_replaced():
+    d = _project()
+    try:
+        assert _setup(d, "--mode", "multi", "--models", "cost") == 0
+        with open(os.path.join(d, ".claude", "agentic-os", "config", "setup.json"), "w") as fh:
+            fh.write("{not json")
+        r = subprocess.run([os.path.join(DIST, "bin", "agentic-os"), "setup", "--project", d,
+                            "--mode", "single"], capture_output=True, text=True)
+        assert r.returncode == 2 and "setup.json" in r.stderr, (r.stdout, r.stderr)
+        u = subprocess.run([os.path.join(DIST, "bin", "agentic-os"), "update", "--project", d],
+                           capture_output=True, text=True)
+        assert "setup.json" in u.stdout + u.stderr, u.stdout + u.stderr
+    finally:
+        rm(d)
+
+
+def test_an_explicit_setup_rerun_beats_an_earlier_hand_edit():
+    d = _project()
+    try:
+        assert _setup(d, "--mode", "multi") == 0
+        path = os.path.join(d, ".claude", "agentic-os", "config", "auto.json")
+        cfg = json.load(open(path))
+        cfg["agent_mode"] = "single"
+        json.dump(cfg, open(path, "w"))
+        assert _setup(d, "--mode", "multi") == 0
+        assert _cfg(d, "auto.json")["agent_mode"] == "multi"
+    finally:
+        rm(d)

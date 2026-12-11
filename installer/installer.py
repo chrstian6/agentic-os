@@ -66,6 +66,9 @@ MODEL_PRESETS = {
     "quality": {"model": "opus", "tier": "DEEP"},
 }
 
+class SetupError(Exception):
+    pass
+
 def _write_json(path, data):
     tmp = "%s.%d.tmp" % (path, os.getpid())
     with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
@@ -93,6 +96,7 @@ class Install(object):
         self.root = os.path.join(self.claude, "agentic-os")
         self.manifest_path = os.path.join(self.root, "manifest.json")
         self.quiet = quiet
+        self.setup_wins = False  # setup itself applies its answers even over a hand edit
 
     # ---------- manifest ----------
     def manifest(self):
@@ -166,7 +170,11 @@ class Install(object):
                     # and dies on the second.
                     files[self._rel(dp)] = sha(sp) if keep_user_edit else sha(dp)
 
-        self._apply_setup(files, kept)
+        try:
+            self._apply_setup(files, kept)
+        except SetupError as exc:
+            print("agentic-os: warning: %s. Your setup answers were not applied." % exc,
+                  file=sys.stderr)
 
         for f in PAYLOAD_FILES:
             sp, dp = os.path.join(src, f), os.path.join(self.root, f)
@@ -279,15 +287,26 @@ class Install(object):
     def setup_path(self):
         return os.path.join(self.root, "config", "setup.json")
 
+    def load_setup(self):
+        """The saved answers, {} when there are none. A corrupt file raises SetupError:
+        quietly treating it as empty would reset or overwrite every earlier answer."""
+        try:
+            with open(self.setup_path(), encoding="utf-8") as fh:
+                ans = json.load(fh)
+        except FileNotFoundError:
+            return {}
+        except (OSError, ValueError) as exc:
+            raise SetupError("%s is unreadable (%s); fix or delete it, then run setup again"
+                             % (self.setup_path(), exc))
+        if not isinstance(ans, dict):
+            raise SetupError("%s is not a JSON object; fix or delete it" % self.setup_path())
+        return ans
+
     def configure(self, mode=None, models=None, vault=None, folder=None):
         """Record the onboarding answers in config/setup.json, merged with earlier ones.
         The payload never ships that file, so an update never reads it as a user edit."""
         path = self.setup_path()
-        try:
-            with open(path, encoding="utf-8") as fh:
-                ans = json.load(fh)
-        except (OSError, ValueError):
-            ans = {}
+        ans = self.load_setup()
         for key, value in (("mode", mode), ("models", models)):
             if value:
                 ans[key] = value
@@ -300,10 +319,8 @@ class Install(object):
         """Lay setup.json over the configs just copied from the payload. A shipped config
         stays pristine in the manifest (hashed after the overlay), so upstream changes
         still arrive on update; one the user edited by hand keeps its edit."""
-        try:
-            with open(self.setup_path(), encoding="utf-8") as fh:
-                ans = json.load(fh)
-        except (OSError, ValueError):
+        ans = self.load_setup()
+        if not ans:
             return
         changes = []
         if ans.get("mode"):
@@ -321,6 +338,8 @@ class Install(object):
             changes.append(("memory.json", set_vault))
         for name, change in changes:
             path = os.path.join(self.root, "config", name)
+            if path in kept and not self.setup_wins:
+                continue  # a hand edit made after setup wins on a plain update
             with open(path, encoding="utf-8") as fh:
                 cfg = json.load(fh)
             change(cfg)
@@ -771,7 +790,12 @@ def setup(inst, a):
     if vault is not None and not os.path.isdir(vault):
         print("setup refused: vault folder not found: %s" % vault, file=sys.stderr)
         return 2
-    inst.configure(mode=a.mode, models=a.models, vault=vault, folder=a.vault_folder)
+    try:
+        inst.configure(mode=a.mode, models=a.models, vault=vault, folder=a.vault_folder)
+    except SetupError as exc:
+        print("setup refused: %s" % exc, file=sys.stderr)
+        return 2
+    inst.setup_wins = True
     inst.install(update=inst.exists())
     res = inst.doctor()
     failed = [c for c in res["checks"] if not c["ok"]]
