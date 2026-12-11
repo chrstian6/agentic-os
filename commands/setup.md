@@ -24,12 +24,12 @@ Set up Agentic OS for the user. Do not edit any file yourself.
    Wait for the reply. A blank folder means leave `--vault-folder` out.
 
 4. For "Only the /aos command", say `/agentic-os:aos` already works and stop. Otherwise
-   run this once, with every path absolute (never `~`) and single-quoted:
+   run this once, with every path absolute (never `~`, except as the whole "Every project" path) and single-quoted:
 
    `${CLAUDE_PLUGIN_ROOT}/bin/agentic-os setup --project '<path>' --mode single|multi --models cost|quality [--vault '<vault>' [--vault-folder '<folder>']]`
 
-   `<path>` is the root from step 1 for "This project", and the absolute home folder for
-   "Every project". Leave `--vault` out for "Skip".
+   `<path>` is the root from step 1 for "This project", and `'~'` for "Every project"
+   (the installer expands it). Leave `--vault` out for "Skip".
 
 5. Show the user the command's last lines, including NEXT. If it fails, show the error
    and stop: do not retry another way.

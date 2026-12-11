@@ -167,3 +167,36 @@ def test_next_names_the_installed_aos_path():
         assert "unchanged" in r.stdout, r.stdout
     finally:
         rm(d)
+
+
+def test_rerun_and_update_after_setup_stay_clean_and_keep_the_answers():
+    d, vault = _project(), tmpdir()
+    try:
+        assert _setup(d, "--mode", "multi", "--models", "quality", "--vault", vault) == 0
+        r = subprocess.run([os.path.join(DIST, "bin", "agentic-os"), "setup", "--project", d,
+                            "--mode", "single", "--models", "cost"], capture_output=True, text=True)
+        assert r.returncode == 0 and "kept user-modified" not in r.stdout, r.stdout
+        u = subprocess.run([os.path.join(DIST, "bin", "agentic-os"), "update", "--project", d],
+                           capture_output=True, text=True)
+        assert u.returncode == 0 and "kept user-modified" not in u.stdout, u.stdout
+        assert _leftovers(d) == [], _leftovers(d)
+        assert _cfg(d, "auto.json")["agent_mode"] == "single"
+        assert _model(d, "builder") == "sonnet"
+        assert _cfg(d, "memory.json")["vault_root"] == vault, "a re-run without --vault keeps it"
+        assert installer.Install(d, quiet=True).doctor()["ok"]
+    finally:
+        rm(d)
+        rm(vault)
+
+
+def test_shipped_config_changes_still_reach_a_set_up_install():
+    d = _project()
+    try:
+        assert _setup(d, "--models", "cost") == 0
+        inst = installer.Install(d, quiet=True)
+        m = inst.manifest()
+        path = os.path.join(inst.root, "config", "models.json")
+        assert m["files"][inst._rel(path)] == installer.sha(path), \
+            "models.json reads as a user edit, so upstream changes would be held back"
+    finally:
+        rm(d)

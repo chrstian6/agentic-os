@@ -66,6 +66,13 @@ MODEL_PRESETS = {
     "quality": {"model": "opus", "tier": "DEEP"},
 }
 
+def _write_json(path, data):
+    tmp = "%s.%d.tmp" % (path, os.getpid())
+    with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(data, fh, indent=2)
+        fh.write("\n")
+    os.replace(tmp, path)
+
 def sha(path):
     h = hashlib.sha256()
     with open(path, "rb") as fh:
@@ -121,6 +128,7 @@ class Install(object):
 
         os.makedirs(self.root, exist_ok=True)
         files = {}
+        kept = set()
 
         for d in PAYLOAD_DIRS:
             s = os.path.join(src, d)
@@ -144,6 +152,7 @@ class Install(object):
                     keep_user_edit = (update and prior and is_config and os.path.exists(dp)
                                       and recorded != sha(dp))
                     if keep_user_edit:
+                        kept.add(dp)
                         shutil.copy2(sp, dp + ".new")
                         files[self._rel(dp + ".new")] = sha(dp + ".new")
                         log("  kept user-modified %s (new version at %s.new)" % (rel, rel), self.quiet)
@@ -156,6 +165,8 @@ class Install(object):
                     # the file as pristine and overwrite it - the edit survives one update
                     # and dies on the second.
                     files[self._rel(dp)] = sha(sp) if keep_user_edit else sha(dp)
+
+        self._apply_setup(files, kept)
 
         for f in PAYLOAD_FILES:
             sp, dp = os.path.join(src, f), os.path.join(self.root, f)
@@ -265,50 +276,57 @@ class Install(object):
         with open(path, "w", encoding="utf-8") as fh:
             fh.write(re.sub(r"^model: .*$", "model: %s" % model, text, count=1, flags=re.M))
 
+    def setup_path(self):
+        return os.path.join(self.root, "config", "setup.json")
+
     def configure(self, mode=None, models=None, vault=None, folder=None):
-        """Write the onboarding answers into config/. Edited configs survive updates."""
-        def edit(name, change):
+        """Record the onboarding answers in config/setup.json, merged with earlier ones.
+        The payload never ships that file, so an update never reads it as a user edit."""
+        path = self.setup_path()
+        try:
+            with open(path, encoding="utf-8") as fh:
+                ans = json.load(fh)
+        except (OSError, ValueError):
+            ans = {}
+        for key, value in (("mode", mode), ("models", models)):
+            if value:
+                ans[key] = value
+        if vault is not None:
+            ans["vault"], ans["vault_folder"] = vault, folder or ""
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        _write_json(path, ans)
+
+    def _apply_setup(self, files, kept):
+        """Lay setup.json over the configs just copied from the payload. A shipped config
+        stays pristine in the manifest (hashed after the overlay), so upstream changes
+        still arrive on update; one the user edited by hand keeps its edit."""
+        try:
+            with open(self.setup_path(), encoding="utf-8") as fh:
+                ans = json.load(fh)
+        except (OSError, ValueError):
+            return
+        changes = []
+        if ans.get("mode"):
+            changes.append(("auto.json", lambda c: c.__setitem__("agent_mode", ans["mode"])))
+        if ans.get("models") in MODEL_PRESETS:
+            preset = MODEL_PRESETS[ans["models"]]
+            def set_models(c):
+                # Merge: another role's model choice is the user's and stays.
+                c.setdefault("agent_models", {})["builder"] = preset["model"]
+                c.setdefault("agent_preferred_tier", {})["builder"] = preset["tier"]
+            changes.append(("models.json", set_models))
+        if "vault" in ans:
+            def set_vault(c):
+                c["vault_root"], c["project_folder"] = ans["vault"], ans.get("vault_folder", "")
+            changes.append(("memory.json", set_vault))
+        for name, change in changes:
             path = os.path.join(self.root, "config", name)
             with open(path, encoding="utf-8") as fh:
                 cfg = json.load(fh)
             change(cfg)
-            tmp = "%s.%d.tmp" % (path, os.getpid())
-            with open(tmp, "w", encoding="utf-8") as fh:
-                json.dump(cfg, fh, indent=2)
-                fh.write("\n")
-            os.replace(tmp, path)
-        if mode:
-            edit("auto.json", lambda c: c.__setitem__("agent_mode", mode))
-        if models:
-            builder = MODEL_PRESETS[models]
-            def set_models(c):
-                # Merge: another role's model choice is the user's and stays.
-                c.setdefault("agent_models", {})["builder"] = builder["model"]
-                c.setdefault("agent_preferred_tier", {})["builder"] = builder["tier"]
-            edit("models.json", set_models)
-        if vault is not None:
-            def set_vault(c):
-                c["vault_root"] = vault
-                c["project_folder"] = folder or ""
-            edit("memory.json", set_vault)
-
-    def rerender_agents(self):
-        """Rewrite the agents from the payload and the current config, and re-hash them.
-        A full update here would read the configs setup just wrote as user edits and
-        leave a .new copy beside each."""
-        src = os.path.join(dist_root(), "payload", "agents")
-        m = self.manifest()
-        for n in sorted(os.listdir(src)):
-            if not n.endswith(".md"):
-                continue
-            dp = os.path.join(self.claude, "agents", n)
-            shutil.copy2(os.path.join(src, n), dp)
-            self._apply_agent_model(dp, n[4:-3])
-            m["files"][self._rel(dp)] = sha(dp)
-        tmp = "%s.%d.tmp" % (self.manifest_path, os.getpid())
-        with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
-            json.dump(m, fh, indent=2, sort_keys=True)
-        os.replace(tmp, self.manifest_path)
+            _write_json(path, cfg)
+            if path not in kept:
+                files[self._rel(path)] = sha(path)
 
     def portable_root(self):
         """The installation path as it should appear in committed files.
@@ -753,10 +771,8 @@ def setup(inst, a):
     if vault is not None and not os.path.isdir(vault):
         print("setup refused: vault folder not found: %s" % vault, file=sys.stderr)
         return 2
-    existing = inst.exists()
-    inst.install(update=existing)
     inst.configure(mode=a.mode, models=a.models, vault=vault, folder=a.vault_folder)
-    inst.rerender_agents()
+    inst.install(update=inst.exists())
     res = inst.doctor()
     failed = [c for c in res["checks"] if not c["ok"]]
     if a.json:
