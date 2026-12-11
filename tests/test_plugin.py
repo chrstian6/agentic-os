@@ -49,6 +49,7 @@ def test_arguments_never_reach_an_inline_shell():
         assert "$ARGUMENTS" not in inline and "$1" not in inline, inline
     assert "${CLAUDE_PLUGIN_ROOT}/bin/aos" in body and "$ARGUMENTS" in body, body
     assert "quote" in body.lower(), body
+    assert "--flags" in body and "--agent builder" in body, body
 
 
 def _launch(cwd, *args, home=None, launcher=None):
@@ -115,5 +116,18 @@ def test_launcher_works_through_a_symlink_and_keeps_an_apostrophe():
         os.symlink(os.path.join(ROOT, "bin", "aos"), link)
         r = _launch(d, "brief", "fix the user's login", "--agent", "builder", launcher=link)
         assert r.returncode == 0 and "user's login" in r.stdout, (r.stdout[:300], r.stderr)
+    finally:
+        rm(d)
+
+
+def test_launcher_survives_an_unset_home():
+    d = tmpdir()
+    try:
+        env = dict(os.environ)
+        env.pop("HOME", None)
+        env.pop("AOS_HOME", None)
+        r = subprocess.run([os.path.join(ROOT, "bin", "aos"), "brief", "fix the login bug", "--agent", "builder"],
+                           cwd=d, env=env, capture_output=True, text=True)
+        assert r.returncode == 0 and "MISSION: fix the login bug" in r.stdout, (r.stdout, r.stderr)
     finally:
         rm(d)

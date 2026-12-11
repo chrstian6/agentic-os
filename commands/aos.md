@@ -8,8 +8,9 @@ Run this with the Bash tool, then show the user the result in a few lines:
 
 `${CLAUDE_PLUGIN_ROOT}/bin/aos $ARGUMENTS`
 
-Quote the arguments for the shell: the first word is the subcommand, and the task text after
-it is one single-quoted argument (write an apostrophe inside it as `'\''`). Run nothing else.
+Quote for the shell: keep the subcommand, `--flags`, their values and IDs as separate words,
+and put only the free-text task in single quotes (write an apostrophe inside it as `'\''`).
+Example: `route 'fix the user'\''s login' --agent builder`. Run nothing else.
 
 For `plan` or `classify`, summarise the level, risk, workflow, agents and skills. Act on the
 plan only if the user also asked for the task to be done.

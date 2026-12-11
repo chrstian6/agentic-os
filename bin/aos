@@ -8,6 +8,6 @@ while :; do
   [ "$dir" = "/" ] && break
   dir="$(dirname "$dir")"
 done
-if [ -x "$HOME/.claude/agentic-os/bin/aos" ]; then exec "$HOME/.claude/agentic-os/bin/aos" "$@"; fi
+if [ -x "${HOME:-}/.claude/agentic-os/bin/aos" ]; then exec "${HOME:-}/.claude/agentic-os/bin/aos" "$@"; fi
 self="$(python3 -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "${BASH_SOURCE[0]}")"
 exec "$(dirname "$(dirname "$self")")/payload/bin/aos" "$@"
