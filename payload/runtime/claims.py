@@ -88,12 +88,14 @@ def record(cwd, sid, path, now=None):
     if not repo or not sid:
         return
     store, top, branch = repo
-    now = now or time.time()
     # Every session and worktree writes this one file: serialise the read-modify-write.
     with open(store + ".lock", "a") as lock:
         if fcntl:
             fcntl.flock(lock, fcntl.LOCK_EX)
         # ponytail: no lock on Windows; add msvcrt.locking if claims run there.
+        # Read the clock under the lock: a writer that waited must not see the
+        # entries written while it waited as "in the future" and drop them.
+        now = now or time.time()
         data = _live(_load(store), now)
         mine = data.get(sid) or {"files": {}}
         mine["files"][rel] = now

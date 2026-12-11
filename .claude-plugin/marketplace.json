@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "agentic-os",
+  "description": "Agentic OS for Claude Code.",
+  "owner": {
+    "name": "chrstian6",
+    "url": "https://github.com/chrstian6"
+  },
+  "plugins": [
+    {
+      "name": "agentic-os",
+      "description": "Classify, route skills, plan and guard. Adds /aos plan, /aos claims and the rest of the aos CLI.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

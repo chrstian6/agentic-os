@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Plugin entry for /aos: the project's own install wins (its config and skills),
+# else the runtime shipped in this plugin.
+set -euo pipefail
+LOCAL=".claude/agentic-os/bin/aos"
+if [ -x "$LOCAL" ]; then exec "$LOCAL" "$@"; fi
+exec "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/payload/bin/aos" "$@"

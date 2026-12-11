@@ -78,6 +78,23 @@ This writes the following:
 Nothing else is touched. Your plugins, skills, agents, statusline, permissions and model
 settings stay exactly as they are.
 
+### Option C: add the `/aos` command as a Claude Code plugin
+
+In Claude Code, run:
+
+```text
+/plugin marketplace add chrstian6/agentic-os
+/plugin install agentic-os@agentic-os
+```
+
+Restart Claude Code. Then type `/agentic-os:aos plan "<task>"`, `/agentic-os:aos claims`
+or any other `aos` command in the chat. Plugin commands carry the plugin's name: a bare
+`/aos` did not resolve in a headless run.
+
+The plugin adds the command and puts `aos` on the PATH of Claude's shell. It adds no
+hooks, agents or skills: for automatic routing and the guards, also run Option A or B.
+In a project with its own install, `/aos` runs that install, so its config and skills apply.
+
 ### Then
 
 1. **Restart Claude Code.** Hooks are read at session start.
