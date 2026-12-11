@@ -10,6 +10,7 @@ import functools
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 import time
@@ -58,6 +59,23 @@ def dist_root():
     return here
 
 
+# Onboarding: "cost" runs builders on sonnet and keeps review on opus; "quality" is the
+# shipped default, opus builders.
+MODEL_PRESETS = {
+    "cost": {"model": "sonnet", "tier": "BALANCED"},
+    "quality": {"model": "opus", "tier": "DEEP"},
+}
+
+class SetupError(Exception):
+    pass
+
+def _write_json(path, data):
+    tmp = "%s.%d.tmp" % (path, os.getpid())
+    with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(data, fh, indent=2)
+        fh.write("\n")
+    os.replace(tmp, path)
+
 def sha(path):
     h = hashlib.sha256()
     with open(path, "rb") as fh:
@@ -73,11 +91,12 @@ def log(msg, quiet=False):
 
 class Install(object):
     def __init__(self, project, quiet=False):
-        self.project = os.path.abspath(project)
+        self.project = os.path.abspath(os.path.expanduser(project))
         self.claude = os.path.join(self.project, ".claude")
         self.root = os.path.join(self.claude, "agentic-os")
         self.manifest_path = os.path.join(self.root, "manifest.json")
         self.quiet = quiet
+        self.setup_wins = set()  # configs whose answer this setup run gave: they beat a hand edit
 
     # ---------- manifest ----------
     def manifest(self):
@@ -113,6 +132,7 @@ class Install(object):
 
         os.makedirs(self.root, exist_ok=True)
         files = {}
+        kept = set()
 
         for d in PAYLOAD_DIRS:
             s = os.path.join(src, d)
@@ -136,6 +156,7 @@ class Install(object):
                     keep_user_edit = (update and prior and is_config and os.path.exists(dp)
                                       and recorded != sha(dp))
                     if keep_user_edit:
+                        kept.add(dp)
                         shutil.copy2(sp, dp + ".new")
                         files[self._rel(dp + ".new")] = sha(dp + ".new")
                         log("  kept user-modified %s (new version at %s.new)" % (rel, rel), self.quiet)
@@ -148,6 +169,12 @@ class Install(object):
                     # the file as pristine and overwrite it - the edit survives one update
                     # and dies on the second.
                     files[self._rel(dp)] = sha(sp) if keep_user_edit else sha(dp)
+
+        try:
+            self._apply_setup(files, kept)
+        except SetupError as exc:
+            print("agentic-os: warning: %s. Your setup answers were not applied." % exc,
+                  file=sys.stderr)
 
         for f in PAYLOAD_FILES:
             sp, dp = os.path.join(src, f), os.path.join(self.root, f)
@@ -182,6 +209,7 @@ class Install(object):
                 continue
             dp = os.path.join(agents_dir, n)
             shutil.copy2(os.path.join(src, "agents", n), dp)
+            self._apply_agent_model(dp, n[4:-3])
             files[self._rel(dp)] = sha(dp)
 
         # native entry skill
@@ -240,6 +268,84 @@ class Install(object):
 
     def is_home_install(self):
         return os.path.abspath(self.project) == os.path.abspath(os.path.expanduser("~"))
+
+    def _apply_agent_model(self, path, role):
+        """config/models.json `agent_models` picks a role's model; it survives updates
+        because config/ is preserved, where an edit to the agent file is overwritten."""
+        try:
+            with open(os.path.join(self.root, "config", "models.json"), encoding="utf-8") as fh:
+                model = (json.load(fh).get("agent_models") or {}).get(role)
+        except (OSError, ValueError):
+            return
+        if not model:
+            return
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(re.sub(r"^model: .*$", "model: %s" % model, text, count=1, flags=re.M))
+
+    def setup_path(self):
+        return os.path.join(self.root, "config", "setup.json")
+
+    def load_setup(self):
+        """The saved answers, {} when there are none. A corrupt file raises SetupError:
+        quietly treating it as empty would reset or overwrite every earlier answer."""
+        try:
+            with open(self.setup_path(), encoding="utf-8") as fh:
+                ans = json.load(fh)
+        except FileNotFoundError:
+            return {}
+        except (OSError, ValueError) as exc:
+            raise SetupError("%s is unreadable (%s); fix or delete it, then run setup again"
+                             % (self.setup_path(), exc))
+        if not isinstance(ans, dict):
+            raise SetupError("%s is not a JSON object; fix or delete it" % self.setup_path())
+        return ans
+
+    def configure(self, mode=None, models=None, vault=None, folder=None):
+        """Record the onboarding answers in config/setup.json, merged with earlier ones.
+        The payload never ships that file, so an update never reads it as a user edit."""
+        path = self.setup_path()
+        ans = self.load_setup()
+        for key, value in (("mode", mode), ("models", models)):
+            if value:
+                ans[key] = value
+        if vault is not None:
+            ans["vault"], ans["vault_folder"] = vault, folder or ""
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        _write_json(path, ans)
+
+    def _apply_setup(self, files, kept):
+        """Lay setup.json over the configs just copied from the payload. A shipped config
+        stays pristine in the manifest (hashed after the overlay), so upstream changes
+        still arrive on update; one the user edited by hand keeps its edit."""
+        ans = self.load_setup()
+        if not ans:
+            return
+        changes = []
+        if ans.get("mode"):
+            changes.append(("auto.json", lambda c: c.__setitem__("agent_mode", ans["mode"])))
+        if ans.get("models") in MODEL_PRESETS:
+            preset = MODEL_PRESETS[ans["models"]]
+            def set_models(c):
+                # Merge: another role's model choice is the user's and stays.
+                c.setdefault("agent_models", {})["builder"] = preset["model"]
+                c.setdefault("agent_preferred_tier", {})["builder"] = preset["tier"]
+            changes.append(("models.json", set_models))
+        if "vault" in ans:
+            def set_vault(c):
+                c["vault_root"], c["project_folder"] = ans["vault"], ans.get("vault_folder", "")
+            changes.append(("memory.json", set_vault))
+        for name, change in changes:
+            path = os.path.join(self.root, "config", name)
+            if path in kept and name not in self.setup_wins:
+                continue  # a hand edit made after setup wins on a plain update
+            with open(path, encoding="utf-8") as fh:
+                cfg = json.load(fh)
+            change(cfg)
+            _write_json(path, cfg)
+            if path not in kept:
+                files[self._rel(path)] = sha(path)
 
     def portable_root(self):
         """The installation path as it should appear in committed files.
@@ -678,10 +784,45 @@ def drift(projects):
             "projects": rows}
 
 
+def setup(inst, a):
+    """Onboarding: install or update, write the answers, re-render agents, check health."""
+    vault = os.path.abspath(os.path.expanduser(a.vault)) if a.vault else None
+    if vault is not None and not os.path.isdir(vault):
+        print("setup refused: vault folder not found: %s" % vault, file=sys.stderr)
+        return 2
+    try:
+        inst.configure(mode=a.mode, models=a.models, vault=vault, folder=a.vault_folder)
+    except SetupError as exc:
+        print("setup refused: %s" % exc, file=sys.stderr)
+        return 2
+    inst.setup_wins = {name for name, given in (("auto.json", a.mode), ("models.json", a.models),
+                                                ("memory.json", vault is not None)) if given}
+    inst.install(update=inst.exists())
+    res = inst.doctor()
+    failed = [c for c in res["checks"] if not c["ok"]]
+    if a.json:
+        print(json.dumps({"doctor": res}, indent=2))
+        return 0 if res["ok"] else 1
+    log("", inst.quiet)
+    log("  Agentic OS set up in %s" % _short(inst.project), inst.quiet)
+    log("  mode %s, models %s, memory %s" % (a.mode or "unchanged", a.models or "unchanged",
+                                          vault or "unchanged"), inst.quiet)
+    for c in failed:
+        log("  FAIL %s - %s" % (c["check"], c["detail"]), inst.quiet)
+    if not failed:
+        log("", inst.quiet)
+        log("  NEXT", inst.quiet)
+        log("    1. Restart Claude Code so it loads the hooks.", inst.quiet)
+        log('    2. Try /agentic-os:aos plan "<a task>" (plugin), or %s plan "<a task>".'
+            % _short(os.path.join(inst.root, "bin", "aos")), inst.quiet)
+        log("", inst.quiet)
+    return 0 if res["ok"] else 1
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="agentic-os", description="Agentic OS installer")
     ap.add_argument("command", choices=["install", "update", "uninstall", "doctor", "status",
-                                        "validate", "version", "drift"])
+                                        "validate", "version", "drift", "setup"])
     ap.add_argument("--project", default=os.getcwd())
     ap.add_argument("--projects", nargs="*", metavar="PATH",
                     help="drift: check several projects in one pass")
@@ -690,8 +831,15 @@ def main(argv=None):
     ap.add_argument("--quiet", action="store_true")
     ap.add_argument("--verbose", "-v", action="store_true",
                     help="install: print every health check, not just failures")
+    ap.add_argument("--mode", choices=["single", "multi"], help="setup: agent mode")
+    ap.add_argument("--models", choices=sorted(MODEL_PRESETS), help="setup: model preset")
+    ap.add_argument("--vault", help="setup: Obsidian vault folder for memory")
+    ap.add_argument("--vault-folder", default="", help="setup: this project's folder in the vault")
     a = ap.parse_args(argv)
     inst = Install(a.project, quiet=a.quiet or a.json)
+
+    if a.command == "setup":
+        return setup(inst, a)
 
     if a.command == "version":
         print(open(os.path.join(dist_root(), "payload", "VERSION"), encoding="utf-8").read().strip())
