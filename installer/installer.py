@@ -96,7 +96,7 @@ class Install(object):
         self.root = os.path.join(self.claude, "agentic-os")
         self.manifest_path = os.path.join(self.root, "manifest.json")
         self.quiet = quiet
-        self.setup_wins = False  # setup itself applies its answers even over a hand edit
+        self.setup_wins = set()  # configs whose answer this setup run gave: they beat a hand edit
 
     # ---------- manifest ----------
     def manifest(self):
@@ -338,7 +338,7 @@ class Install(object):
             changes.append(("memory.json", set_vault))
         for name, change in changes:
             path = os.path.join(self.root, "config", name)
-            if path in kept and not self.setup_wins:
+            if path in kept and name not in self.setup_wins:
                 continue  # a hand edit made after setup wins on a plain update
             with open(path, encoding="utf-8") as fh:
                 cfg = json.load(fh)
@@ -795,7 +795,8 @@ def setup(inst, a):
     except SetupError as exc:
         print("setup refused: %s" % exc, file=sys.stderr)
         return 2
-    inst.setup_wins = True
+    inst.setup_wins = {name for name, given in (("auto.json", a.mode), ("models.json", a.models),
+                                                ("memory.json", vault is not None)) if given}
     inst.install(update=inst.exists())
     res = inst.doctor()
     failed = [c for c in res["checks"] if not c["ok"]]

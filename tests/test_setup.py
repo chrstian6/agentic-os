@@ -244,3 +244,18 @@ def test_an_explicit_setup_rerun_beats_an_earlier_hand_edit():
         assert _cfg(d, "auto.json")["agent_mode"] == "multi"
     finally:
         rm(d)
+
+
+def test_a_rerun_only_overrides_the_answers_it_was_given():
+    d = _project()
+    try:
+        assert _setup(d, "--mode", "multi", "--models", "cost") == 0
+        agent = os.path.join(d, ".claude", "agentic-os", "config", "models.json")
+        cfg = json.load(open(agent))
+        cfg["agent_models"]["builder"] = "haiku"
+        json.dump(cfg, open(agent, "w"))
+        assert _setup(d, "--mode", "single") == 0
+        assert _model(d, "builder") == "haiku", "a mode-only rerun undid the model hand edit"
+        assert _cfg(d, "auto.json")["agent_mode"] == "single"
+    finally:
+        rm(d)
