@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
-# Plugin entry for /aos: the project's own install wins (its config and skills),
-# else the runtime shipped in this plugin.
+# Plugin entry for /agentic-os:aos. The nearest project install wins (its config and
+# skills), then the global one, then the runtime shipped in this plugin.
 set -euo pipefail
-LOCAL=".claude/agentic-os/bin/aos"
-if [ -x "$LOCAL" ]; then exec "$LOCAL" "$@"; fi
-exec "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/payload/bin/aos" "$@"
+dir="$PWD"
+while :; do
+  if [ -x "$dir/.claude/agentic-os/bin/aos" ]; then exec "$dir/.claude/agentic-os/bin/aos" "$@"; fi
+  [ "$dir" = "/" ] && break
+  dir="$(dirname "$dir")"
+done
+if [ -x "$HOME/.claude/agentic-os/bin/aos" ]; then exec "$HOME/.claude/agentic-os/bin/aos" "$@"; fi
+self="$(python3 -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "${BASH_SOURCE[0]}")"
+exec "$(dirname "$(dirname "$self")")/payload/bin/aos" "$@"

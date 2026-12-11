@@ -36,16 +36,25 @@ def test_marketplace_lists_this_repo_as_the_plugin():
 def test_aos_command_allows_only_its_own_launcher():
     head, body = _command()
     assert "description:" in head and "argument-hint:" in head, head
+    assert "status" not in head.split("argument-hint:")[1].splitlines()[0], head
     allowed = re.search(r"allowed-tools:(.*)", head).group(1)
     assert "Bash(${CLAUDE_PLUGIN_ROOT}/bin/aos:*)" in allowed, allowed
     assert allowed.count("Bash(") == 1, allowed
-    assert "!`${CLAUDE_PLUGIN_ROOT}/bin/aos $ARGUMENTS`" in body, body
 
 
-def _launch(cwd, *args):
-    env = dict(os.environ, CLAUDE_PLUGIN_ROOT=ROOT)
+def test_arguments_never_reach_an_inline_shell():
+    # Raw $ARGUMENTS in !`...` breaks on an apostrophe and lets the shell read ; and $( ).
+    head, body = _command()
+    for inline in re.findall(r"!`([^`]*)`", body):
+        assert "$ARGUMENTS" not in inline and "$1" not in inline, inline
+    assert "${CLAUDE_PLUGIN_ROOT}/bin/aos" in body and "$ARGUMENTS" in body, body
+    assert "quote" in body.lower(), body
+
+
+def _launch(cwd, *args, home=None, launcher=None):
+    env = dict(os.environ, CLAUDE_PLUGIN_ROOT=ROOT, HOME=home or tmpdir())
     env.pop("AOS_HOME", None)
-    return subprocess.run([os.path.join(ROOT, "bin", "aos")] + list(args), cwd=cwd,
+    return subprocess.run([launcher or os.path.join(ROOT, "bin", "aos")] + list(args), cwd=cwd,
                           env=env, capture_output=True, text=True)
 
 
@@ -67,5 +76,44 @@ def test_launcher_prefers_the_project_install():
         os.chmod(fake, 0o755)
         r = _launch(d, "plan", "x")
         assert r.returncode == 0 and r.stdout.strip() == "project-install plan x", r
+    finally:
+        rm(d)
+
+
+def _fake(path, label):
+    write(path, "#!/usr/bin/env bash\necho %s \"$@\"\n" % label)
+    os.chmod(path, 0o755)
+
+
+def test_launcher_finds_the_project_install_from_a_subfolder():
+    d = tmpdir()
+    try:
+        _fake(os.path.join(d, ".claude", "agentic-os", "bin", "aos"), "project-install")
+        sub = os.path.join(d, "src", "deep")
+        os.makedirs(sub)
+        r = _launch(sub, "plan", "x")
+        assert r.returncode == 0 and r.stdout.strip() == "project-install plan x", r
+    finally:
+        rm(d)
+
+
+def test_launcher_falls_back_to_the_global_install():
+    d, home = tmpdir(), tmpdir()
+    try:
+        _fake(os.path.join(home, ".claude", "agentic-os", "bin", "aos"), "global-install")
+        r = _launch(d, "plan", "x", home=home)
+        assert r.returncode == 0 and r.stdout.strip() == "global-install plan x", r
+    finally:
+        rm(d)
+        rm(home)
+
+
+def test_launcher_works_through_a_symlink_and_keeps_an_apostrophe():
+    d = tmpdir()
+    try:
+        link = os.path.join(d, "aoslink")
+        os.symlink(os.path.join(ROOT, "bin", "aos"), link)
+        r = _launch(d, "brief", "fix the user's login", "--agent", "builder", launcher=link)
+        assert r.returncode == 0 and "user's login" in r.stdout, (r.stdout[:300], r.stderr)
     finally:
         rm(d)

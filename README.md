@@ -91,9 +91,10 @@ Restart Claude Code. Then type `/agentic-os:aos plan "<task>"`, `/agentic-os:aos
 or any other `aos` command in the chat. Plugin commands carry the plugin's name: a bare
 `/aos` did not resolve in a headless run.
 
-The plugin adds the command and puts `aos` on the PATH of Claude's shell. It adds no
-hooks, agents or skills: for automatic routing and the guards, also run Option A or B.
-In a project with its own install, `/aos` runs that install, so its config and skills apply.
+The plugin adds the command and nothing else: no hooks, agents or skills. For automatic
+routing and the guards, also run Option A or B. The command runs the nearest install, so
+its config and skills apply: the project's (searched upward from the current folder),
+then the global one, then the runtime inside the plugin.
 
 ### Then
 
