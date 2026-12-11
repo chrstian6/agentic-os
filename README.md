@@ -78,20 +78,6 @@ This writes the following:
 Nothing else is touched. Your plugins, skills, agents, statusline, permissions and model
 settings stay exactly as they are.
 
-### Quickest: answer four questions
-
-With the plugin added (Option C), type `/agentic-os:setup` in Claude Code. It asks where to
-install (this project, every project, or only the command), the agent mode (single or
-multi), the models (cost: Sonnet builders and Opus review; quality: Opus for both) and
-whether to link an Obsidian vault for memory. Then it runs:
-
-```bash
-agentic-os setup --project <path> --mode single|multi --models cost|quality [--vault <path> --vault-folder <name>]
-```
-
-You can run that command yourself too. The answers go into `config/`, so they survive
-updates, and the model choice is written into the agents on every update.
-
 ### Option C: add the `/aos` command as a Claude Code plugin
 
 In Claude Code, run:
@@ -109,6 +95,20 @@ The plugin adds the command and nothing else: no hooks, agents or skills. For au
 routing and the guards, also run Option A or B. The command runs the nearest install, so
 its config and skills apply: the project's (searched upward from the current folder),
 then the global one, then the runtime inside the plugin.
+
+### Quickest: answer four questions
+
+With the plugin added (Option C above), type `/agentic-os:setup` in Claude Code. It asks where to
+install (this project, every project, or only the command), the agent mode (single or
+multi), the models (cost: Sonnet builders and Opus review; quality: Opus for both) and
+whether to link an Obsidian vault for memory. Then it runs:
+
+```bash
+~/agentic-os/bin/agentic-os setup --project <path> --mode single|multi --models cost|quality [--vault <path> --vault-folder <name>]
+```
+
+Without the plugin, run that command yourself from your clone. The answers go into `config/`, so they survive
+updates, and the model choice is written into the agents on every update.
 
 ### Then
 

@@ -84,8 +84,9 @@ def test_setup_command_asks_then_runs_only_the_installer():
     with open(os.path.join(DIST, "commands", "setup.md")) as f:
         head, body = f.read().split("---", 2)[1:]
     allowed = re.search(r"allowed-tools:(.*)", head).group(1)
-    assert "Bash(${CLAUDE_PLUGIN_ROOT}/bin/agentic-os setup:*)" in allowed, allowed
-    assert allowed.count("Bash(") == 1, allowed
+    assert sorted(re.findall(r"Bash\(([^)]*)\)", allowed)) == [
+        "${CLAUDE_PLUGIN_ROOT}/bin/agentic-os setup:*", "git rev-parse --show-toplevel"], allowed
+    assert "never `~`" in body and "plain text" in body, body
     assert "AskUserQuestion" in allowed and "AskUserQuestion" in body, (head, body)
     for flag in ("--project", "--mode", "--models", "--vault"):
         assert flag in body, flag
@@ -99,5 +100,70 @@ def test_cli_setup_runs_from_the_distribution():
                            capture_output=True, text=True)
         assert r.returncode == 0, r.stdout + r.stderr
         assert "Restart Claude Code" in r.stdout and "/agentic-os:aos" in r.stdout, r.stdout
+    finally:
+        rm(d)
+
+
+def _leftovers(d):
+    root = os.path.join(d, ".claude", "agentic-os")
+    return [os.path.join(dp, f) for dp, _d, fs in os.walk(root) for f in fs if f.endswith(".new")]
+
+
+def test_a_fresh_setup_leaves_no_new_files_and_says_no_conflict():
+    d = _project()
+    try:
+        r = subprocess.run([os.path.join(DIST, "bin", "agentic-os"), "setup", "--project", d,
+                            "--mode", "multi", "--models", "cost"], capture_output=True, text=True)
+        assert r.returncode == 0, r.stdout + r.stderr
+        assert "kept user-modified" not in r.stdout, r.stdout
+        assert _leftovers(d) == [], _leftovers(d)
+        assert installer.Install(d, quiet=True).doctor()["ok"]
+    finally:
+        rm(d)
+
+
+def test_setup_keeps_other_role_choices_and_tolerates_a_trimmed_models_json():
+    d = _project()
+    try:
+        installer.main(["install", "--project", d, "--quiet"])
+        path = os.path.join(d, ".claude", "agentic-os", "config", "models.json")
+        cfg = json.load(open(path))
+        cfg.pop("agent_preferred_tier")
+        cfg["agent_models"] = {"tester": "haiku"}
+        json.dump(cfg, open(path, "w"))
+        assert _setup(d, "--models", "cost") == 0
+        assert _cfg(d, "models.json")["agent_models"] == {"tester": "haiku", "builder": "sonnet"}
+        assert _model(d, "builder") == "sonnet" and _model(d, "tester") == "haiku"
+    finally:
+        rm(d)
+
+
+def test_a_tilde_project_path_is_expanded_not_created():
+    home, cwd = tmpdir(), tmpdir()
+    old_home, old_cwd = os.environ.get("HOME"), os.getcwd()
+    try:
+        os.environ["HOME"] = home
+        os.chdir(cwd)
+        assert installer.Install("~", quiet=True).project == os.path.realpath(home) or \
+            installer.Install("~", quiet=True).project == home
+        assert not os.path.exists(os.path.join(cwd, "~"))
+    finally:
+        os.chdir(old_cwd)
+        if old_home is None:
+            os.environ.pop("HOME", None)
+        else:
+            os.environ["HOME"] = old_home
+        rm(home)
+        rm(cwd)
+
+
+def test_next_names_the_installed_aos_path():
+    d = _project()
+    try:
+        r = subprocess.run([os.path.join(DIST, "bin", "agentic-os"), "setup", "--project", d],
+                           capture_output=True, text=True)
+        assert r.returncode == 0, r.stdout + r.stderr
+        assert os.path.join(".claude", "agentic-os", "bin", "aos") in r.stdout, r.stdout
+        assert "unchanged" in r.stdout, r.stdout
     finally:
         rm(d)

@@ -81,7 +81,7 @@ def log(msg, quiet=False):
 
 class Install(object):
     def __init__(self, project, quiet=False):
-        self.project = os.path.abspath(project)
+        self.project = os.path.abspath(os.path.expanduser(project))
         self.claude = os.path.join(self.project, ".claude")
         self.root = os.path.join(self.claude, "agentic-os")
         self.manifest_path = os.path.join(self.root, "manifest.json")
@@ -272,22 +272,43 @@ class Install(object):
             with open(path, encoding="utf-8") as fh:
                 cfg = json.load(fh)
             change(cfg)
-            with open(path, "w", encoding="utf-8") as fh:
+            tmp = "%s.%d.tmp" % (path, os.getpid())
+            with open(tmp, "w", encoding="utf-8") as fh:
                 json.dump(cfg, fh, indent=2)
                 fh.write("\n")
+            os.replace(tmp, path)
         if mode:
             edit("auto.json", lambda c: c.__setitem__("agent_mode", mode))
         if models:
             builder = MODEL_PRESETS[models]
             def set_models(c):
-                c["agent_models"] = {"builder": builder["model"]}
-                c["agent_preferred_tier"]["builder"] = builder["tier"]
+                # Merge: another role's model choice is the user's and stays.
+                c.setdefault("agent_models", {})["builder"] = builder["model"]
+                c.setdefault("agent_preferred_tier", {})["builder"] = builder["tier"]
             edit("models.json", set_models)
         if vault is not None:
             def set_vault(c):
                 c["vault_root"] = vault
                 c["project_folder"] = folder or ""
             edit("memory.json", set_vault)
+
+    def rerender_agents(self):
+        """Rewrite the agents from the payload and the current config, and re-hash them.
+        A full update here would read the configs setup just wrote as user edits and
+        leave a .new copy beside each."""
+        src = os.path.join(dist_root(), "payload", "agents")
+        m = self.manifest()
+        for n in sorted(os.listdir(src)):
+            if not n.endswith(".md"):
+                continue
+            dp = os.path.join(self.claude, "agents", n)
+            shutil.copy2(os.path.join(src, n), dp)
+            self._apply_agent_model(dp, n[4:-3])
+            m["files"][self._rel(dp)] = sha(dp)
+        tmp = "%s.%d.tmp" % (self.manifest_path, os.getpid())
+        with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(m, fh, indent=2, sort_keys=True)
+        os.replace(tmp, self.manifest_path)
 
     def portable_root(self):
         """The installation path as it should appear in committed files.
@@ -735,7 +756,7 @@ def setup(inst, a):
     existing = inst.exists()
     inst.install(update=existing)
     inst.configure(mode=a.mode, models=a.models, vault=vault, folder=a.vault_folder)
-    inst.install(update=True)  # re-render agents from the new config
+    inst.rerender_agents()
     res = inst.doctor()
     failed = [c for c in res["checks"] if not c["ok"]]
     if a.json:
@@ -751,8 +772,8 @@ def setup(inst, a):
         log("", inst.quiet)
         log("  NEXT", inst.quiet)
         log("    1. Restart Claude Code so it loads the hooks.", inst.quiet)
-        log('    2. Try /agentic-os:aos plan "<a task>" (plugin) or .claude/agentic-os/bin/aos plan "<a task>".',
-            inst.quiet)
+        log('    2. Try /agentic-os:aos plan "<a task>" (plugin), or %s plan "<a task>".'
+            % _short(os.path.join(inst.root, "bin", "aos")), inst.quiet)
         log("", inst.quiet)
     return 0 if res["ok"] else 1
 
