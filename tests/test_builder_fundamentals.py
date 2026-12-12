@@ -72,3 +72,17 @@ def test_ui_and_copy_tasks_do_not_route_it():
 def test_the_skill_never_asks_for_an_invented_figure():
     text = _read(SKILL).lower()
     assert "estimated" in text and "never invent a figure" in text and "filler" in text
+
+
+def test_the_skill_teaches_bug_detection():
+    text = _read(SKILL).lower()
+    assert "## 6. detect bugs" in text
+    for needle in ("off-by-one", "null", "await", "race", "swallow", "time zone", "float", "callers",
+                   "read your own diff", "out-of-scope"):
+        assert needle in text, needle
+
+
+def test_the_builder_hunts_bugs_before_hand_back():
+    text = _read(BUILDER)
+    assert "hunt for bugs" in text.lower()
+    assert '"bugs_found"' in text, "output contract has no bugs_found field"

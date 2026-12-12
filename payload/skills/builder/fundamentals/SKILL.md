@@ -87,3 +87,33 @@ Example: "Chose a hash set over sorting because n is about 1M (estimated from th
 spec) and order is not needed; cost: memory grows with n during the import." State the cost in
 words when you have no measurement; never invent a figure. If you cannot name the cost at
 all, you have not weighed it.
+
+## 6. Detect bugs
+
+Finding the bug before the reviewer does is part of the job, not the tester's job alone.
+
+**Read your own diff as a hostile reviewer** before the hand-back. For every changed line, ask
+what input breaks it. Then check the classes that cause most production bugs:
+
+- **Boundaries:** off-by-one in loops, slices and ranges; inclusive vs exclusive ends; empty
+  list, one item, the maximum.
+- **Missing values:** null, undefined, an empty string, a missing key, a row that was deleted.
+- **Async:** a promise not awaited, `forEach` with an async callback, an unhandled rejection,
+  work that runs after the response was sent.
+- **Shared state:** a race between two requests, read-modify-write, a mutated argument or
+  module-level object, a stale closure or cache.
+- **Errors:** a `catch` that swallows the error, a fallback that hides a failure, a retry with
+  no limit.
+- **Data:** money as a float, a time zone or DST shift, string vs number comparison, a sort
+  without a comparator, unicode length and case.
+- **Trust:** user input reaching SQL, HTML, a shell, a path or a redirect unvalidated; an
+  authorization check missing on the read path.
+
+**Trace the callers:** grep every caller of what you changed and confirm each still gets what
+it expects (types, nulls, order, errors). A change that is correct alone can break a caller.
+
+**Prove each suspicion:** write the input that would break it as a test and run it. A
+suspicion you did not run is a question, not a finding.
+
+**Out-of-scope bugs:** a bug you find outside your task goes in `bugs_found` with file:line and
+the input that triggers it. Report it; do not fix it in this diff unless the task needs it.

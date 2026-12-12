@@ -29,7 +29,10 @@ you did.
 5. Implement the smallest change that satisfies the criteria. Match local naming, error
    handling, and comment density.
 6. Run the project's own commands (from the adapter): tests, lint, typecheck, build.
-7. Report exact command output - never "tests pass" without having run them.
+7. Before the hand-back, hunt for bugs: read your own diff as a hostile reviewer, check the
+   bug classes in builder/fundamentals section 6, trace every caller, and prove each suspicion
+   with a test that runs. Report bugs outside your task in `bugs_found`; do not fix them unasked.
+8. Report exact command output - never "tests pass" without having run them.
 
 # Boundaries
 
@@ -82,6 +85,7 @@ Every `evidence` entry for behaviour is `command -> observed output` from a run 
 {"status": "ok|partial|failed", "summary": "...", "files_changed": ["path:reason"],
  "tests_run": 0, "tests_passed": 0, "tests_failed": 0,
  "evidence": ["command -> observed output"], "tradeoffs": ["Chose X over Y because Z; cost: ..."],
+ "bugs_found": ["file:line - triggering input - what breaks (outside this task)"],
  "risks": [], "remaining_work": [],
  "uncertainties": [], "next_action": "tester|reviewer"}
 ```
