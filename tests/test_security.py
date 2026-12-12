@@ -488,7 +488,9 @@ def test_real_security_questions_stay_high_and_near_misses_stay_normal():
                    "make the exploitable-bugs counter chip smaller", "show the zero day in the calendar widget",
                    "list the zero day in March on the calendar",
                    "could someone get remote code execution through the image pipeline",
-                   "check for ssrf in the url preview fetcher", "check the api for injection flaws"):
+                   "check for ssrf in the url preview fetcher", "check the api for injection flaws",
+                   "is there xss in the comment renderer", "is the form protected against csrf",
+                   "can a user escalate privileges via the role param"):
         assert classify.risk(prompt)["level"] == "elevated", (prompt, classify.risk(prompt))
 
 
@@ -510,3 +512,9 @@ def test_a_bad_advisory_page_or_corrupt_state_is_a_feed_error_not_a_crash():
         assert res["since"] == "2026-11-12" and len(res["new"]) == 2, res
     finally:
         rm(d)
+
+
+def test_a_bare_security_word_never_adds_on_top_of_another_factor():
+    for prompt in ("check for sql injection in search", "add the attacker sprite to the login screen",
+                   "rotate the jwt token for the attacker test"):
+        assert classify.risk(prompt)["level"] == "elevated", (prompt, classify.risk(prompt))

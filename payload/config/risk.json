@@ -168,13 +168,13 @@
         "rce",
         "remote code execution",
         "ssrf",
-        "xss",
-        "csrf",
         "injection",
         "idor",
-        "privilege escalation"
+        "privilege escalation",
+        "escalate privilege"
       ],
-      "points": 2
+      "points": 2,
+      "floor_only": true
     }
   },
   "level_thresholds": {

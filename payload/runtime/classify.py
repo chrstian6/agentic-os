@@ -96,12 +96,21 @@ def risk(task_text, cfg=None):
     text = util.norm(task_text)
     points = 0
     factors = []
+    floor_only = []
     for name, spec in cfg["factors"].items():
         for pat in spec["patterns"]:
             if _risk_hit(pat, text):
-                points += spec["points"]
-                factors.append("%s:%s" % (name, pat.strip()))
+                if spec.get("floor_only"):
+                    floor_only.append((spec["points"], "%s:%s" % (name, pat.strip())))
+                else:
+                    points += spec["points"]
+                    factors.append("%s:%s" % (name, pat.strip()))
                 break
+    # A floor-only factor (a bare security word) lifts an unflagged prompt, and never adds on
+    # top of a real factor: "sql injection" is not counted twice, a copy edit never reaches high.
+    if floor_only and not factors:
+        points, label = max(floor_only)
+        factors.append(label)
     th = cfg["level_thresholds"]
     level = "normal"
     if points >= th["critical"]:
