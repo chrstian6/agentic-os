@@ -127,16 +127,25 @@
     },
     "vulnerability": {
       "patterns": [
-        "vulnerabilit",
         "security audit",
         "security hunt",
+        "security review",
+        "security issue",
         "pentest",
         "penetration test",
-        "zero-day",
-        "zero day",
-        "exploit",
-        "threat model",
-        "cve-"
+        "hunt for vulnerabilit",
+        "find vulnerabilit",
+        "scan for vulnerabilit",
+        "vulnerability scan",
+        "zero-day vuln",
+        "zero day vuln",
+        "zero-day exploit",
+        "zero-day style",
+        "security vulnerabilit",
+        "for vulnerabilit",
+        "cve advisory",
+        "zero-day in",
+        "zero day in"
       ],
       "points": 5
     }

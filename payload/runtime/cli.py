@@ -141,7 +141,7 @@ def main(argv=None):
     p.add_argument("args", nargs="*")
     sub.add_parser("claims", help="which sessions edited which files in this repo (last 2h)")
     p = sub.add_parser("scan", help="run the installed security scanners (npm audit, osv-scanner, gitleaks, "
-                                    "semgrep); exit 1 on findings, 2 on a missing --require tool, 3 on a scanner error")
+                                    "semgrep); exit 1 on findings, 2 when nothing ran or a --require tool is missing, 3 on a scanner error")
     p.add_argument("--path", default=".")
     p.add_argument("--tools", default="", help="comma list; default every installed one")
     p.add_argument("--fail-on", default="high", choices=scan.SEVERITIES)
@@ -163,8 +163,14 @@ def main(argv=None):
     if a.cmd == "scan":
         root = os.path.abspath(a.path)
         only = [t.strip() for t in a.tools.split(",") if t.strip()] or None
+        req = [t.strip() for t in a.require.split(",") if t.strip()]
+        unknown = sorted(set((only or []) + req) - {n for n, _f in scan.TOOLS})
+        if unknown:
+            print("aos scan: unknown tool(s) %s; known: %s" % (", ".join(unknown), ", ".join(n for n, _f in scan.TOOLS)),
+                  file=sys.stderr)
+            return 2
         res = scan.run_and_record(root, only)
-        code = scan.exit_code(res, a.fail_on, a.new_only, [t.strip() for t in a.require.split(",") if t.strip()])
+        code = scan.exit_code(res, a.fail_on, a.new_only, req)
         if a.queue:
             floor = scan.SEVERITIES.index(a.fail_on)
             res["queued"] = _queue_items(["Security finding (%s): %s %s at %s" % (f["severity"], f["tool"], f["id"],

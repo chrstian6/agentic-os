@@ -225,7 +225,7 @@ def test_scan_reports_new_and_fixed_and_a_failed_scan_is_not_the_baseline():
         assert scan.exit_code(second, fail_on="high") == 1  # the rest are still there
         broken = dict(GOOD, **{"osv-scanner": (127, "")})
         run3, which3 = _fake(broken)
-        latest = paths.state("security", "scan-latest.json")
+        latest = scan.state_file(d, "scan-latest.json")
         before = open(latest).read()
         third = scan.run_and_record(d, run=run3, which=which3)
         assert third["errors"] and open(latest).read() == before, "a failed scan was saved as the baseline"
@@ -254,7 +254,7 @@ def test_scan_cli_runs_with_no_scanners_and_says_so():
         env = dict(os.environ, AOS_HOME=d, PATH="/nonexistent")
         r = subprocess.run(CLI + ["scan", "--path", d], capture_output=True, text=True, env=env)
         out = json.loads(r.stdout)
-        assert r.returncode == 0 and out["ran"] == [] and len(out["skipped"]) == 4, (r.returncode, out)
+        assert r.returncode == 2 and out["ran"] == [] and len(out["skipped"]) == 4, (r.returncode, out)
         r = subprocess.run(CLI + ["scan", "--path", d, "--require", "gitleaks"], capture_output=True, text=True, env=env)
         assert r.returncode == 2
     finally:
@@ -338,7 +338,7 @@ def test_advisories_match_page_through_mark_kev_and_report_each_once():
         assert hits["GHSA-2222"]["kev"] and not hits["GHSA-1111"]["kev"]
         assert advisories.exit_code(res) == 1
         again = advisories.check(d, fetch=_feeds([ADV[:2], ADV[2:]]), today=today)
-        assert again["new"] == [] and again["since"] == "2026-12-12"
+        assert again["new"] == [] and again["since"] == "2026-12-11"
         assert advisories.exit_code(again) == 0
     finally:
         rm(d)
@@ -351,7 +351,7 @@ def test_a_low_severity_kev_hit_still_fails_and_a_low_non_kev_does_not():
         _lock(d)
         res = advisories.check(d, fetch=_feeds([[ADV[1]]], kev=("CVE-2026-2",)))
         assert advisories.exit_code(res, fail_on="high") == 1
-        paths.state("security", "advisories.json") and os.remove(paths.state("security", "advisories.json"))
+        os.remove(scan.state_file(d, "advisories.json"))
         res = advisories.check(d, fetch=_feeds([[ADV[1]]], kev=("CVE-OTHER",)))
         assert advisories.exit_code(res, fail_on="high") == 0
     finally:
@@ -371,7 +371,7 @@ def test_a_feed_failure_raises_and_does_not_move_the_watermark():
                 raise AssertionError("no FeedError")
             except advisories.FeedError:
                 pass
-        assert not os.path.exists(paths.state("security", "advisories.json")), "watermark moved on a failure"
+        assert not os.path.exists(scan.state_file(d, "advisories.json")), "watermark moved on a failure"
     finally:
         rm(d)
 
@@ -384,5 +384,89 @@ def test_advisories_cli_reports_an_unreachable_feed_as_exit_3():
         r = subprocess.run(CLI + ["advisories", "--path", d], capture_output=True, text=True, env=env, timeout=120)
         out = json.loads(r.stdout)
         assert r.returncode == 3 and "error" in out and "watermark not moved" in out["note"], (r.returncode, out)
+    finally:
+        rm(d)
+
+
+# --- review repairs --------------------------------------------------------
+
+def test_ordinary_prompts_with_security_words_stay_normal():
+    for prompt in ("fix the exploit the cache warms on startup", "write copy: exploit every opportunity",
+                   "update the zero-day sale banner copy", "rename the threat model diagram file",
+                   "list vulnerabilities column sort order", "show cve-2024 ids in the advisory table",
+                   "build the audit log page"):
+        c = classify.classify(prompt)
+        assert c["risk"]["level"] == "normal", (prompt, c["risk"])
+
+
+def test_short_security_prompts_reach_the_lane():
+    for prompt in ("run a security audit", "do a pentest of the api"):
+        c = classify.classify(prompt)
+        assert c["depth"] >= 4 and "orchestrator" in c["agents"], (prompt, c["depth"], c["agents"])
+    for prompt in ("review this diff for security issues", "security review of the auth middleware diff"):
+        c = classify.classify(prompt)
+        assert "reviewer" in c["agents"], (prompt, c["agents"])
+
+
+def test_scan_cli_refuses_an_unknown_tool_name():
+    d = tmpdir()
+    try:
+        env = dict(os.environ, AOS_HOME=d)
+        for flag in ("--tools", "--require"):
+            r = subprocess.run(CLI + ["scan", "--path", d, flag, "gitleak"], capture_output=True, text=True, env=env)
+            assert r.returncode == 2 and "unknown tool" in r.stderr, (flag, r.returncode, r.stderr)
+    finally:
+        rm(d)
+
+
+def test_an_unexpected_json_shape_is_an_error_not_a_finding():
+    d = _project()
+    try:
+        for broken in ({"npm-audit": (1, '{"vulnerabilities": {"x": "s"}}')}, {"osv-scanner": (0, "{}")},
+                       {"semgrep": (0, '{"results": [{"check_id": "a", "start": null, "extra": {}}]}')}):
+            outputs = dict(GOOD, **broken)
+            res = scan.compare(scan.scan(d, run=_fake(outputs)[0], which=_fake(outputs)[1]), None)
+            assert list(broken)[0] in {e["tool"] for e in res["errors"]} and scan.exit_code(res) == 3, (broken, res)
+    finally:
+        rm(d)
+
+
+@_isolated_state
+def test_each_project_keeps_its_own_baseline_and_watermark():
+    a, b = _project(), _project()
+    try:
+        run, which = _fake(GOOD)
+        scan.run_and_record(a, run=run, which=which)
+        quiet = {k: (0, json.dumps([] if k == "gitleaks" else {"results": [], "vulnerabilities": {}, "errors": []}))
+                 for k in GOOD}
+        rb = scan.run_and_record(b, run=_fake(quiet)[0], which=_fake(quiet)[1])
+        assert rb["first_run"] and rb["fixed"] == [], rb
+        _lock(a)
+        advisories.check(a, fetch=_feeds([ADV[:2]]))
+        _lock(b)
+        assert not os.path.exists(scan.state_file(b, "advisories.json")), "project A moved project B's watermark"
+    finally:
+        rm(a), rm(b)
+
+
+def test_an_npm_alias_is_matched_by_its_real_name():
+    d = tmpdir()
+    try:
+        write(os.path.join(d, "package-lock.json"), json.dumps({"lockfileVersion": 3, "packages": {
+            "node_modules/fast-glob": {"name": "tinyglobby", "version": "0.2.1"}}}))
+        assert advisories.lock_packages(d) == {"tinyglobby": {"0.2.1"}}
+    finally:
+        rm(d)
+
+
+@_isolated_state
+def test_a_seen_advisory_is_new_again_when_it_joins_kev():
+    d = tmpdir()
+    try:
+        _lock(d)
+        first = advisories.check(d, fetch=_feeds([[ADV[0]]], kev=("CVE-OTHER",)))
+        assert advisories.exit_code(first, fail_on="critical") == 0
+        later = advisories.check(d, fetch=_feeds([[ADV[0]]], kev=("CVE-2026-1",)))
+        assert len(later["new"]) == 1 and advisories.exit_code(later, fail_on="critical") == 1, later
     finally:
         rm(d)

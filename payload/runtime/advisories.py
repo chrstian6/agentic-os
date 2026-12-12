@@ -50,7 +50,8 @@ def lock_packages(root):
         for key, meta in pkgs.items():
             if not key or "node_modules/" not in key or not isinstance(meta, dict) or meta.get("link"):
                 continue
-            name = key.rsplit("node_modules/", 1)[1]
+            # An alias (node_modules/fast-glob -> tinyglobby) installs meta.name, not the folder name.
+            name = meta.get("name") or key.rsplit("node_modules/", 1)[1]
             if meta.get("version"):
                 out.setdefault(name, set()).add(meta["version"])
         return out
@@ -165,17 +166,23 @@ def match(advisories, packages, kev=frozenset()):
 
 
 def check(root, since=None, token=None, fetch=_fetch, today=None):
-    state_path = paths.state("security", "advisories.json")
+    from .scan import state_file
+    state_path = state_file(root, "advisories.json")
     st = util.load_json(state_path, {}) or {}
-    today = today or datetime.date.today()
-    since = since or st.get("last_run") or (today - datetime.timedelta(days=FIRST_RUN_DAYS)).isoformat()
+    # GitHub filters `modified` by UTC date; re-read one day back so no edge of a day is lost.
+    today = today or datetime.datetime.now(datetime.timezone.utc).date()
+    if not since and st.get("last_run"):
+        since = (datetime.date.fromisoformat(st["last_run"]) - datetime.timedelta(days=1)).isoformat()
+    since = since or (today - datetime.timedelta(days=FIRST_RUN_DAYS)).isoformat()
     packages = lock_packages(root)
     hits = match(github_advisories(since, token, fetch), packages, kev_cves(fetch))
     seen = set(st.get("seen", []))
     for h in hits:
-        h["new"] = h["ghsa"] not in seen
+        # A new installed version or a fresh KEV listing makes an old advisory new again.
+        h["key"] = "%s|%s|%s|%s" % (h["ghsa"], h["package"], ",".join(h["installed"]), "kev" if h["kev"] else "")
+        h["new"] = h["key"] not in seen
     # Only a run that reached both feeds moves the watermark (errors raise before this line).
-    st = {"last_run": today.isoformat(), "seen": sorted(seen | {h["ghsa"] for h in hits if h["ghsa"]})}
+    st = {"last_run": today.isoformat(), "seen": sorted(seen | {h["key"] for h in hits})}
     util.save_json(state_path, st)
     return {"since": since, "packages": len(packages), "hits": hits,
             "new": [h for h in hits if h["new"]], "checked_at": util.now()}

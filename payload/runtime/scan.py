@@ -90,7 +90,7 @@ def parse_npm_audit(stdout):
 
 def parse_osv(stdout):
     data = _json(stdout)
-    if not isinstance(data, dict) or not isinstance(data.get("results", []), list):
+    if not isinstance(data, dict) or not isinstance(data.get("results"), list):
         raise ParseError("osv-scanner JSON has no 'results' list")
     out = []
     for res in data.get("results", []):
@@ -209,8 +209,8 @@ def scan(root, only=None, run=_run, which=shutil.which):
             continue
         try:
             outcome, skipped = fn(root, run, which)
-        except ParseError as exc:
-            outcome, skipped = ("error", "unreadable output: %s" % exc), None
+        except (ParseError, AttributeError, TypeError, KeyError, IndexError) as exc:
+            outcome, skipped = ("error", "unreadable output: %s: %s" % (type(exc).__name__, exc)), None
         if skipped:
             res["skipped"].append({"tool": name, "reason": skipped})
         elif outcome[0] == "error":
@@ -236,22 +236,29 @@ def compare(res, previous):
 def exit_code(res, fail_on="high", new_only=False, require=()):
     if res["errors"]:
         return 3
-    if set(require) & {s["tool"] for s in res["skipped"]}:
+    if set(require) & {s["tool"] for s in res["skipped"]} or not res["ran"]:
         return 2
     floor = SEVERITIES.index(fail_on)
     pool = res["new"] if new_only else res["findings"]
     return 1 if any(SEVERITIES.index(f["severity"]) >= floor for f in pool) else 0
 
 
+def state_file(root, name):
+    """One baseline per scanned project, so a global install does not mix projects."""
+    import hashlib
+    key = hashlib.sha1(os.path.realpath(root).encode()).hexdigest()[:12]
+    return paths.state("security", key, name)
+
+
 def run_and_record(root, only=None, run=_run, which=shutil.which):
-    latest = paths.state("security", "scan-latest.json")
+    latest = state_file(root, "scan-latest.json")
     previous = util.load_json(latest, {}) or None  # missing or corrupt: no baseline, so everything is new
     res = compare(scan(root, only, run, which), previous)
     res["scanned_at"] = util.now()
     if not res["errors"]:
         # A failed scan must not become the baseline, or its gaps would read as "fixed" next time.
         if previous is not None:
-            util.save_json(paths.state("security", "scan-previous.json"), previous)
+            util.save_json(state_file(root, "scan-previous.json"), previous)
         # A partial run (--tools) keeps the other tools' last findings, so the next full run
         # does not report them all as new.
         kept = [f for f in (previous or {}).get("findings", []) if f["tool"] not in res["ran"]]

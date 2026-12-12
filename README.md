@@ -323,11 +323,11 @@ test for every finding, and deterministic scanners outside the model.
 
 - `aos scan` runs every scanner it finds: `npm audit` and `osv-scanner` (dependency CVEs),
   `gitleaks` (committed keys and tokens) and `semgrep` (static patterns, metrics off).
-  Findings go to `state/security/scan-latest.json`, compared with the last scan as `new`
+  Findings go to `state/security/<project>/scan-latest.json` (one baseline per project), compared with the last scan as `new`
   and `fixed`. A leaked value is never stored, only its rule, file and line. A missing
   scanner is listed under `skipped` with its install command; a scanner that fails is an
   error (exit 3), never a clean pass. Exit 1 means a finding at or above `--fail-on`;
-  `--require` makes a missing tool exit 2.
+  A run where nothing ran, or `--require` names a missing tool, exits 2.
 - `aos advisories` is the realistic zero-day watch for an app team. It asks the GitHub
   Advisory Database for reviewed npm advisories changed since the last run, matches them
   against the exact versions in `package-lock.json`, and flags any CVE on CISA's Known
