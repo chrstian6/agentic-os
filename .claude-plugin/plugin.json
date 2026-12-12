@@ -1,6 +1,6 @@
 {
   "name": "agentic-os",
-  "version": "1.17.0",
+  "version": "1.18.0",
   "description": "Agentic OS: classify a task, route the minimum skills, plan the workflow, guard dangerous commands. Adds the /aos command.",
   "author": {
     "name": "chrstian6",

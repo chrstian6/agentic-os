@@ -70,5 +70,5 @@ delegation — artifacts, not transcripts.
 
 ## Skills
 
-67 skills live in `{{AOS_HOME}}/skills`. They are *installed*, not loaded: the router picks
+68 skills live in `{{AOS_HOME}}/skills`. They are *installed*, not loaded: the router picks
 the minimum sufficient set per task. Read the files it names; do not read the whole library.

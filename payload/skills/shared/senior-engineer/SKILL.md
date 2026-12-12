@@ -1,6 +1,6 @@
 ---
 name: shared/senior-engineer
-description: Work at the level of an engineer with ten years in production - read before writing, find the blast radius, change only the affected snippet, rule out false positives, prove it, and say plainly what is uncertain.
+description: Work at the level of an engineer with 30 years in production - read before writing, find the blast radius, change only the affected snippet, rule out false positives, prove it, and say plainly what is uncertain.
 agents: [orchestrator, analyst, researcher, builder, design-critic, tester, repairer, reviewer]
 domains: [quality, engineering]
 triggers: [senior, production-grade, robust, staff engineer]
