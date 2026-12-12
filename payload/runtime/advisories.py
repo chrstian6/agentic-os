@@ -172,10 +172,19 @@ def check(root, since=None, token=None, fetch=_fetch, today=None):
     # GitHub filters `modified` by UTC date; re-read one day back so no edge of a day is lost.
     today = today or datetime.datetime.now(datetime.timezone.utc).date()
     if not since and st.get("last_run"):
-        since = (datetime.date.fromisoformat(st["last_run"]) - datetime.timedelta(days=1)).isoformat()
+        try:
+            since = (datetime.date.fromisoformat(str(st["last_run"])) - datetime.timedelta(days=1)).isoformat()
+        except ValueError:
+            since = None  # corrupt state: fall back to the first-run window
+    if not isinstance(st.get("seen"), list):
+        st["seen"] = []
     since = since or (today - datetime.timedelta(days=FIRST_RUN_DAYS)).isoformat()
     packages = lock_packages(root)
-    hits = match(github_advisories(since, token, fetch), packages, kev_cves(fetch))
+    advs, kev = github_advisories(since, token, fetch), kev_cves(fetch)
+    try:
+        hits = match(advs, packages, kev)
+    except (AttributeError, TypeError, KeyError) as exc:
+        raise FeedError("GitHub advisories: unexpected shape: %s: %s" % (type(exc).__name__, exc))
     seen = set(st.get("seen", []))
     for h in hits:
         # A new installed version or a fresh KEV listing makes an old advisory new again.

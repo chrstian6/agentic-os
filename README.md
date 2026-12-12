@@ -326,7 +326,7 @@ test for every finding, and deterministic scanners outside the model.
   Findings go to `state/security/<project>/scan-latest.json` (one baseline per project), compared with the last scan as `new`
   and `fixed`. A leaked value is never stored, only its rule, file and line. A missing
   scanner is listed under `skipped` with its install command; a scanner that fails is an
-  error (exit 3), never a clean pass. Exit 1 means a finding at or above `--fail-on`;
+  error (exit 3), never a clean pass. Exit 1 means a finding at or above `--fail-on`.
   A run where nothing ran, or `--require` names a missing tool, exits 2.
 - `aos advisories` is the realistic zero-day watch for an app team. It asks the GitHub
   Advisory Database for reviewed npm advisories changed since the last run, matches them

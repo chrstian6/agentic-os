@@ -129,7 +129,8 @@
       "patterns": [
         "security audit",
         "security hunt",
-        "security review",
+        "security review of",
+        "a security review",
         "security issue",
         "pentest",
         "penetration test",
@@ -144,8 +145,16 @@
         "security vulnerabilit",
         "for vulnerabilit",
         "cve advisory",
-        "zero-day in",
-        "zero day in"
+        "zero-day in our",
+        "zero day in our",
+        "zero-day in the",
+        "zero day in the",
+        "exploitable",
+        "affected by cve",
+        "threat model for",
+        "vulnerability in",
+        "vulnerabilities in",
+        "any vulnerabilit"
       ],
       "points": 5
     }

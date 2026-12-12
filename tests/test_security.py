@@ -470,3 +470,31 @@ def test_a_seen_advisory_is_new_again_when_it_joins_kev():
         assert len(later["new"]) == 1 and advisories.exit_code(later, fail_on="critical") == 1, later
     finally:
         rm(d)
+
+
+def test_real_security_questions_stay_high_and_near_misses_stay_normal():
+    for prompt in ("is this endpoint exploitable", "check if we are affected by CVE-2024-3094",
+                   "write a threat model for the api", "is there a vulnerability in this regex",
+                   "are there any vulnerabilities in the login route", "patch the zero-day in our upload handler",
+                   "do a security review of the checkout flow"):
+        assert classify.risk(prompt)["level"] in ("high", "critical"), prompt
+    for prompt in ("list the zero day in March on the calendar", "write a blog post about security review culture"):
+        assert classify.risk(prompt)["level"] == "normal", (prompt, classify.risk(prompt))
+
+
+@_isolated_state
+def test_a_bad_advisory_page_or_corrupt_state_is_a_feed_error_not_a_crash():
+    d = tmpdir()
+    try:
+        _lock(d)
+        for page in ([1], [{"vulnerabilities": "x"}]):
+            try:
+                advisories.check(d, fetch=_feeds([page]))
+                raise AssertionError("no FeedError for %r" % page)
+            except advisories.FeedError:
+                pass
+        write(scan.state_file(d, "advisories.json"), json.dumps({"last_run": "garbage", "seen": 5}))
+        res = advisories.check(d, fetch=_feeds([ADV[:2]]), today=__import__("datetime").date(2026, 12, 12))
+        assert res["since"] == "2026-11-12" and len(res["new"]) == 2, res
+    finally:
+        rm(d)
