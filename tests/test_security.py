@@ -486,7 +486,9 @@ def test_real_security_questions_stay_high_and_near_misses_stay_normal():
     for prompt in ("is this endpoint exploitable", "is there a vulnerability in this regex",
                    "is our image upload vulnerable to RCE", "can an attacker bypass the rate limit",
                    "make the exploitable-bugs counter chip smaller", "show the zero day in the calendar widget",
-                   "list the zero day in March on the calendar"):
+                   "list the zero day in March on the calendar",
+                   "could someone get remote code execution through the image pipeline",
+                   "check for ssrf in the url preview fetcher", "check the api for injection flaws"):
         assert classify.risk(prompt)["level"] == "elevated", (prompt, classify.risk(prompt))
 
 

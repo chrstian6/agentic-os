@@ -165,7 +165,14 @@
         "zero day",
         "cve-",
         "attacker",
-        "rce"
+        "rce",
+        "remote code execution",
+        "ssrf",
+        "xss",
+        "csrf",
+        "injection",
+        "idor",
+        "privilege escalation"
       ],
       "points": 2
     }
