@@ -5,7 +5,7 @@
 Install it into a project, or into your whole home directory. From then on, every prompt you
 type is classified before Claude starts working: how hard it is, how risky it is, which
 workflow it needs, which specialist agents should handle it, which model tier fits, and which
-of 62 skills belong in context. Dangerous shell commands are intercepted on the way out. There
+of 67 skills belong in context. Dangerous shell commands are intercepted on the way out. There
 is nothing to call and nothing to remember: it runs from Claude Code's own hooks.
 
 ```text
@@ -69,7 +69,7 @@ This writes the following:
 
 | Path | What |
 |---|---|
-| `~/.claude/agentic-os/` | runtime, 62 skills, config, hooks, state, and its own copy of the installer |
+| `~/.claude/agentic-os/` | runtime, 67 skills, config, hooks, state, and its own copy of the installer |
 | `~/.claude/agents/aos-*.md` | 9 subagents |
 | `~/.claude/skills/agentic-os/SKILL.md` | the entry skill |
 | `~/.claude/CLAUDE.md` | a marked block appended (backup: `CLAUDE.md.aos-backup`) |
@@ -175,7 +175,7 @@ You can still plan by hand, for a sub-task or to re-plan in the middle of a turn
 |---|---|---|
 | Constitution | `payload/CLAUDE.block.md` | global invariants, merged into the project's `CLAUDE.md` |
 | Agents | `payload/agents/*.md` | 9 native Claude Code subagents with real operating instructions |
-| Skills | `payload/skills/**/SKILL.md` | 62 skills. Installed doesn't mean loaded: the router picks the minimum set per task |
+| Skills | `payload/skills/**/SKILL.md` | 67 skills. Installed doesn't mean loaded: the router picks the minimum set per task |
 | Runtime | `payload/runtime/*.py` | registry, router, classifier, model routing, queue, workflow, artifacts, guards, learning, metrics |
 | Config | `payload/config/*.json` | classifier weights, risk factors, guard rules, model tiers, workflow depths, tool policy |
 | Hooks | `payload/hooks/*.py` | UserPromptSubmit auto-plan, PreToolUse guard, PostToolUse log, Stop/SubagentStop proof gate + measurement, PreCompact summary guidance, SessionStart context + compaction recovery |
@@ -221,21 +221,21 @@ prose. A result that says `ok` while reporting failing tests or remaining work i
 
 ## The skills
 
-There are 62 skills, grouped by the agent that uses them. Installing a skill doesn't load it.
+There are 67 skills, grouped by the agent that uses them. Installing a skill doesn't load it.
 The router scores the skills against each task and inlines only the minimum set needed, within
 a character budget, so context stays small.
 
 | Group | Skills |
 |---|---|
 | shared (13) | artifact-handoff, codebase-graph, context-minimization, cross-session, evidence, failure-recovery, github-workflow, project-structure, safe-tool-use, senior-engineer, uncertainty, unlazy, verification |
-| analyst (3) | codebase-analysis, requirements-analysis, specification |
-| researcher (4) | documentation-analysis, source-evaluation, technical-research, uncertainty-reduction |
+| analyst (4) | codebase-analysis, requirements-analysis, specification, threat-model |
+| researcher (5) | documentation-analysis, source-evaluation, technical-research, uncertainty-reduction, variant-analysis |
 | builder (17) | accessibility, anti-ai-slop, backend-engineering, component-architecture, design-taste, existing-project-redesign, frontend-engineering, frontend-testing, hallmark, interaction-design, motion, motion-graphics-library, performance, product-svg-artist, remotion-product-demo, responsive-design, security |
 | design-critic (1) | visual-critique |
-| tester (9) | e2e-testing, edge-case-analysis, failure-analysis, integration-testing, regression-testing, test-design, test-driven-development, unit-testing, verification |
+| tester (10) | e2e-testing, edge-case-analysis, failure-analysis, integration-testing, regression-testing, security-poc, test-design, test-driven-development, unit-testing, verification |
 | repairer (5) | failure-analysis, regression-repair, root-cause-analysis, systematic-debugging, verification |
-| reviewer (7) | adversarial-review, code-review, completion-audit, quality-review, requirements-review, scale-review, security-review |
-| orchestrator (2) | decomposition, delegation-economics |
+| reviewer (8) | adversarial-review, code-review, completion-audit, quality-review, requirements-review, scale-review, security-review, security-validate |
+| orchestrator (3) | decomposition, delegation-economics, security-hunt |
 
 Your project's own skills in `.claude/skills` are discovered too. To add your own, see
 `docs/skills.md` and `docs/extending.md`.
@@ -309,7 +309,35 @@ aos label list|route|risk|delegate  turn a recorded prompt into an eval case
 aos memory lint [files]           stale paths, counts and versions in instruction files
 aos models                        model tier mapping and availability
 aos skills list|search|show       browse the skill library
+aos scan [--fail-on high] [--new-only] [--require gitleaks] [--queue]
+                                  run the installed security scanners
+aos advisories [--since DATE] [--fail-on medium] [--queue]
+                                  new advisories hitting package-lock.json
 ```
+
+### Security
+
+Security work follows the method Anthropic and Cloudflare published for AI-assisted
+vulnerability finding: narrow hunts, a separate validator that can only disprove, a proof
+test for every finding, and deterministic scanners outside the model.
+
+- `aos scan` runs every scanner it finds: `npm audit` and `osv-scanner` (dependency CVEs),
+  `gitleaks` (committed keys and tokens) and `semgrep` (static patterns, metrics off).
+  Findings go to `state/security/<project>/scan-latest.json` (one baseline per project), compared with the last scan as `new`
+  and `fixed`. A leaked value is never stored, only its rule, file and line. A missing
+  scanner is listed under `skipped` with its install command; a scanner that fails is an
+  error (exit 3), never a clean pass. Exit 1 means a finding at or above `--fail-on`.
+  A run where nothing ran, or `--require` names a missing tool, exits 2.
+- `aos advisories` is the realistic zero-day watch for an app team. It asks the GitHub
+  Advisory Database for reviewed npm advisories changed since the last run, matches them
+  against the exact versions in `package-lock.json`, and flags any CVE on CISA's Known
+  Exploited Vulnerabilities list; a KEV hit fails the run whatever its severity. A feed
+  that cannot be read exits 3 and does not move the watermark. Set `GITHUB_TOKEN` for
+  5,000 requests an hour instead of 60. Run it on a schedule (a CI cron or a scheduled task).
+- A prompt like "run a security audit" routes the security lane (`orchestrator/security-hunt`):
+  scan, recon (`analyst/threat-model`), narrow parallel hunts, proof tests
+  (`tester/security-poc`), the validator (`reviewer/security-validate`), then a report.
+  `researcher/variant-analysis` hunts siblings of a fixed bug or a new advisory.
 
 ### The queue
 

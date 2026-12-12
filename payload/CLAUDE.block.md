@@ -56,6 +56,8 @@ aos artifact write|read           structured handoff between agents
 aos audit <task_id> --criteria    completion audit
 aos learn ...                     observations, policies, champion/challenger
 aos claims                        which sessions edited which files here (last 2h)
+aos scan                          installed security scanners: CVEs, secrets, SAST
+aos advisories                    new advisories (and CISA KEV) hitting package-lock.json
 aos doctor | aos status           installation health (via bin/agentic-os)
 ```
 
@@ -68,5 +70,5 @@ delegation — artifacts, not transcripts.
 
 ## Skills
 
-62 skills live in `{{AOS_HOME}}/skills`. They are *installed*, not loaded: the router picks
+67 skills live in `{{AOS_HOME}}/skills`. They are *installed*, not loaded: the router picks
 the minimum sufficient set per task. Read the files it names; do not read the whole library.

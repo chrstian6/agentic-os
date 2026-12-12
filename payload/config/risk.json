@@ -124,6 +124,57 @@
         "drop column"
       ],
       "points": 3
+    },
+    "vulnerability": {
+      "patterns": [
+        "security audit",
+        "security hunt",
+        "security review of",
+        "security issue",
+        "pentest",
+        "penetration test",
+        "hunt for vulnerabilit",
+        "find vulnerabilit",
+        "scan for vulnerabilit",
+        "vulnerability scan",
+        "zero-day vuln",
+        "zero day vuln",
+        "zero-day exploit",
+        "zero-day style",
+        "security vulnerabilit",
+        "for vulnerabilit",
+        "cve advisory",
+        "zero-day in our",
+        "zero day in our",
+        "patch the zero-day",
+        "patch the zero day",
+        "affected by cve-",
+        "affected by cve",
+        "threat model for",
+        "any vulnerabilit",
+        "known cve",
+        "hits our lockfile"
+      ],
+      "points": 5
+    },
+    "security_word": {
+      "patterns": [
+        "vulnerab",
+        "exploit",
+        "zero-day",
+        "zero day",
+        "cve-",
+        "attacker",
+        "rce",
+        "remote code execution",
+        "ssrf",
+        "injection",
+        "idor",
+        "privilege escalation",
+        "escalate privilege"
+      ],
+      "points": 2,
+      "floor_only": true
     }
   },
   "level_thresholds": {

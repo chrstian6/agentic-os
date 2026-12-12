@@ -1,5 +1,5 @@
 {
-  "count": 62,
+  "count": 67,
   "generated_from": "skills/**/SKILL.md",
   "schema_version": 1,
   "skills": {
@@ -99,6 +99,38 @@
       "weak_context": [],
       "weak_triggers": [],
       "words": 296
+    },
+    "analyst/threat-model": {
+      "agents": [
+        "analyst",
+        "orchestrator"
+      ],
+      "conflicts": [],
+      "dependencies": [
+        "analyst/codebase-analysis"
+      ],
+      "description": "Map a repo's attack surface - entry points, trust boundaries, privileged sinks - and derive the repo-specific attack classes that narrow security hunts will each take.",
+      "domains": [
+        "security",
+        "analysis"
+      ],
+      "has_tests": false,
+      "name": "analyst/threat-model",
+      "path": "skills/analyst/threat-model/SKILL.md",
+      "priority": 9,
+      "triggers": [
+        "threat model",
+        "attack surface",
+        "security audit",
+        "security hunt",
+        "trust boundary",
+        "entry points",
+        "recon"
+      ],
+      "version": "1.0.0",
+      "weak_context": [],
+      "weak_triggers": [],
+      "words": 358
     },
     "builder/accessibility": {
       "agents": [
@@ -901,6 +933,42 @@
       "weak_triggers": [],
       "words": 363
     },
+    "orchestrator/security-hunt": {
+      "agents": [
+        "orchestrator"
+      ],
+      "conflicts": [],
+      "dependencies": [
+        "analyst/threat-model",
+        "reviewer/security-validate",
+        "tester/security-poc"
+      ],
+      "description": "Run a security audit as a pipeline - scan, recon, narrow parallel hunts, proof tests, a disprove-only validator, then a report - instead of one agent reviewing the whole repo.",
+      "domains": [
+        "security",
+        "process"
+      ],
+      "has_tests": false,
+      "name": "orchestrator/security-hunt",
+      "path": "skills/orchestrator/security-hunt/SKILL.md",
+      "priority": 10,
+      "triggers": [
+        "security audit",
+        "security hunt",
+        "vulnerability scan",
+        "find vulnerabilities",
+        "zero-day",
+        "zero day",
+        "pentest",
+        "penetration test",
+        "security sweep",
+        "hunt for bugs"
+      ],
+      "version": "1.0.0",
+      "weak_context": [],
+      "weak_triggers": [],
+      "words": 411
+    },
     "repairer/failure-analysis": {
       "agents": [
         "repairer"
@@ -1185,6 +1253,41 @@
       "weak_triggers": [],
       "words": 284
     },
+    "researcher/variant-analysis": {
+      "agents": [
+        "researcher",
+        "reviewer",
+        "analyst"
+      ],
+      "conflicts": [],
+      "dependencies": [
+        "shared/evidence"
+      ],
+      "description": "From a known bug, fix or advisory, find its siblings - the same mistake elsewhere in the code that the fix did not reach.",
+      "domains": [
+        "security",
+        "research"
+      ],
+      "has_tests": false,
+      "name": "researcher/variant-analysis",
+      "path": "skills/researcher/variant-analysis/SKILL.md",
+      "priority": 9,
+      "triggers": [
+        "variant analysis",
+        "sibling bug",
+        "same bug elsewhere",
+        "similar vulnerability",
+        "zero-day",
+        "zero day",
+        "advisory",
+        "cve",
+        "regression of a fix"
+      ],
+      "version": "1.0.0",
+      "weak_context": [],
+      "weak_triggers": [],
+      "words": 360
+    },
     "reviewer/adversarial-review": {
       "agents": [
         "reviewer"
@@ -1389,9 +1492,10 @@
       ],
       "conflicts": [],
       "dependencies": [
-        "builder/security"
+        "builder/security",
+        "reviewer/security-validate"
       ],
-      "description": "Review a change for the vulnerability classes that actually ship - authorization, injection, secrets, and unsafe handling of untrusted input.",
+      "description": "Review a change for exploitable vulnerabilities - authorization, injection, secrets, untrusted input - and report only findings with an attacker, a reachable path and a proof.",
       "domains": [
         "review",
         "security"
@@ -1408,12 +1512,43 @@
         "injection",
         "secrets",
         "permissions",
-        "audit"
+        "audit",
+        "security"
+      ],
+      "version": "2.0.0",
+      "weak_context": [],
+      "weak_triggers": [],
+      "words": 688
+    },
+    "reviewer/security-validate": {
+      "agents": [
+        "reviewer"
+      ],
+      "conflicts": [],
+      "dependencies": [
+        "shared/evidence"
+      ],
+      "description": "Try to disprove each candidate security finding; keep only those with a reachable path, a real attacker and a proof, at confidence 8/10 or higher.",
+      "domains": [
+        "review",
+        "security"
+      ],
+      "has_tests": false,
+      "name": "reviewer/security-validate",
+      "path": "skills/reviewer/security-validate/SKILL.md",
+      "priority": 10,
+      "triggers": [
+        "validate finding",
+        "false positive",
+        "disprove",
+        "security validate",
+        "triage findings",
+        "verify vulnerability"
       ],
       "version": "1.0.0",
       "weak_context": [],
       "weak_triggers": [],
-      "words": 296
+      "words": 363
     },
     "shared/artifact-handoff": {
       "agents": [
@@ -2096,6 +2231,38 @@
         "did I break",
         "full suite",
         "re-run tests"
+      ],
+      "version": "1.0.0",
+      "weak_context": [],
+      "weak_triggers": [],
+      "words": 320
+    },
+    "tester/security-poc": {
+      "agents": [
+        "tester",
+        "repairer"
+      ],
+      "conflicts": [],
+      "dependencies": [
+        "tester/test-design"
+      ],
+      "description": "Prove or disprove a suspected vulnerability with a minimal test that fails on the unmodified code - the evidence a security finding needs before it is filed.",
+      "domains": [
+        "security",
+        "testing"
+      ],
+      "has_tests": false,
+      "name": "tester/security-poc",
+      "path": "skills/tester/security-poc/SKILL.md",
+      "priority": 9,
+      "triggers": [
+        "proof of concept",
+        "poc",
+        "prove vulnerability",
+        "security test",
+        "failing test for vulnerability",
+        "regression test for security fix",
+        "security hunt"
       ],
       "version": "1.0.0",
       "weak_context": [],

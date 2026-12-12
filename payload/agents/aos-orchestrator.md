@@ -85,3 +85,4 @@ the work would need credentials or production access you do not have.
 
 Routed automatically. Always active for you: shared/artifact-handoff, shared/unlazy,
 shared/uncertainty, orchestrator/decomposition, orchestrator/delegation-economics.
+On a security audit or hunt: orchestrator/security-hunt (scan, recon, narrow hunts, validate, report).

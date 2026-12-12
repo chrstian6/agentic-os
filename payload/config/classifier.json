@@ -133,7 +133,21 @@
       "pii": 3,
       "prod": 2,
       "production": 3,
-      "secret": 3
+      "secret": 3,
+      "security audit": 9,
+      "security hunt": 9,
+      "pentest": 9,
+      "penetration test": 9,
+      "hunt for vulnerabilit": 9,
+      "find vulnerabilit": 9,
+      "zero-day vuln": 9,
+      "zero day vuln": 9,
+      "security review": 3,
+      "security issue": 3,
+      "security vulnerabilit": 3,
+      "for vulnerabilit": 3,
+      "cve advisory": 9,
+      "zero-day style": 9
     },
     "scope": {
       "across the": 2,

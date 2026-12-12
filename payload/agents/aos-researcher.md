@@ -61,4 +61,5 @@ say so. Do not guess around it.
 # Skills
 
 researcher/technical-research, researcher/documentation-analysis, researcher/source-evaluation,
-researcher/uncertainty-reduction, shared/evidence, shared/uncertainty.
+researcher/uncertainty-reduction, shared/evidence, shared/uncertainty,
+researcher/variant-analysis (siblings of a known bug or advisory).
