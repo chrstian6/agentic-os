@@ -104,3 +104,285 @@ def test_every_security_skill_is_registered_for_an_agent_that_lists_it():
         assert name in reg and agent in reg[name]["agents"], name
         with open(os.path.join(PAYLOAD, "agents", "aos-%s.md" % agent)) as fh:
             assert name in fh.read(), (name, agent)
+
+
+# --- S2: aos scan ----------------------------------------------------------
+
+from runtime import advisories, paths, scan  # noqa: E402
+
+NPM_OUT = json.dumps({"auditReportVersion": 2, "vulnerabilities": {
+    "lodash": {"name": "lodash", "severity": "high", "range": "<4.17.21", "fixAvailable": True,
+               "via": [{"source": 1, "title": "Prototype Pollution", "url": "https://github.com/advisories/GHSA-aaaa",
+                        "severity": "high"}]},
+    "minimist": {"name": "minimist", "severity": "moderate", "range": "<1.2.6", "fixAvailable": False,
+                 "via": ["mkdirp"]}},
+    "metadata": {"vulnerabilities": {"high": 1, "moderate": 1}}})
+OSV_OUT = json.dumps({"results": [{"source": {"path": "package-lock.json", "type": "lockfile"}, "packages": [
+    {"package": {"name": "next", "version": "14.0.0", "ecosystem": "npm"},
+     "vulnerabilities": [{"id": "GHSA-bbbb", "aliases": ["CVE-2025-1"], "summary": "auth bypass in middleware"}],
+     "groups": [{"ids": ["GHSA-bbbb"], "max_severity": "9.1"}]}]}]})
+LEAKS = [{"RuleID": "aws-access-token", "File": "src/config.ts", "StartLine": 3, "Secret": "AKIAREALSECRET123",
+          "Match": "key = AKIAREALSECRET123", "Fingerprint": "abc:src/config.ts:aws-access-token:3"}]
+SEMGREP_OUT = json.dumps({"results": [{"check_id": "javascript.express.xss", "path": "app/x.ts",
+                                       "start": {"line": 9}, "extra": {"severity": "ERROR", "message": "XSS\nmore"}}],
+                          "errors": []})
+
+
+def _fake(outputs, missing=()):
+    """outputs: tool -> (exit, stdout or gitleaks report)."""
+    def which(binary):
+        return None if binary in missing else "/usr/bin/" + binary
+
+    def run(cmd, cwd, env=None):
+        tool = {"npm": "npm-audit", "osv-scanner": "osv-scanner", "gitleaks": "gitleaks", "semgrep": "semgrep"}[cmd[0]]
+        code, text = outputs[tool]
+        if tool == "gitleaks":
+            with open(cmd[cmd.index("--report-path") + 1], "w") as fh:
+                fh.write(text)
+            return code, "", ""
+        return code, text, ""
+    return run, which
+
+
+GOOD = {"npm-audit": (1, NPM_OUT), "osv-scanner": (1, OSV_OUT), "gitleaks": (1, json.dumps(LEAKS)),
+        "semgrep": (0, SEMGREP_OUT)}
+
+
+def _project():
+    d = tmpdir()
+    write(os.path.join(d, "package-lock.json"), "{}")
+    return d
+
+
+def _isolated_state(test):
+    def wrapper():
+        d = tmpdir()
+        real = paths.state
+        paths.state = lambda *parts: os.path.join(d, "state", *parts)
+        try:
+            test()
+        finally:
+            paths.state = real
+            rm(d)
+    wrapper.__name__ = test.__name__
+    return wrapper
+
+
+def test_scan_normalises_every_tool_and_never_stores_a_secret():
+    d = _project()
+    try:
+        run, which = _fake(GOOD)
+        res = scan.scan(d, run=run, which=which)
+        assert res["ran"] == ["npm-audit", "osv-scanner", "gitleaks", "semgrep"] and not res["errors"], res
+        by = {(f["tool"], f["severity"]) for f in res["findings"]}
+        assert ("npm-audit", "high") in by and ("npm-audit", "medium") in by
+        assert ("osv-scanner", "critical") in by and ("gitleaks", "high") in by and ("semgrep", "high") in by
+        assert "AKIAREALSECRET123" not in json.dumps(res), "a secret value reached the artifact"
+    finally:
+        rm(d)
+
+
+def test_a_missing_scanner_is_reported_and_require_makes_it_fail():
+    d = _project()
+    try:
+        run, which = _fake(GOOD, missing=("gitleaks", "semgrep", "osv-scanner"))
+        res = scan.compare(scan.scan(d, run=run, which=which), None)
+        skipped = {s["tool"]: s["reason"] for s in res["skipped"]}
+        assert "brew install gitleaks" in skipped["gitleaks"] and "semgrep" in skipped
+        assert scan.exit_code(res, require=["gitleaks"]) == 2
+    finally:
+        rm(d)
+
+
+def test_a_failing_or_unreadable_scanner_is_an_error_not_a_clean_result():
+    d = _project()
+    try:
+        for broken in ({"semgrep": (2, "")}, {"semgrep": (2, SEMGREP_OUT)}, {"osv-scanner": (127, OSV_OUT)},
+                       {"osv-scanner": (127, "")}, {"npm-audit": (1, '{"error": {"code": "ENOAUDIT"}}')},
+                       {"gitleaks": (1, "")}, {"semgrep": (0, "not json")}, {"osv-scanner": (0, '{"results": 5}')}):
+            outputs = dict(GOOD, **broken)
+            res = scan.compare(scan.scan(d, run=_fake(outputs)[0], which=_fake(outputs)[1]), None)
+            tool = list(broken)[0]
+            assert tool in {e["tool"] for e in res["errors"]}, (broken, res["errors"])
+            assert scan.exit_code(res) == 3
+    finally:
+        rm(d)
+
+
+@_isolated_state
+def test_scan_reports_new_and_fixed_and_a_failed_scan_is_not_the_baseline():
+    d = _project()
+    try:
+        run, which = _fake(GOOD)
+        first = scan.run_and_record(d, run=run, which=which)
+        assert first["first_run"] and len(first["new"]) == len(first["findings"]) == 5
+        assert scan.exit_code(first, fail_on="high") == 1
+        quieter = dict(GOOD, semgrep=(0, json.dumps({"results": [], "errors": []})))
+        run2, which2 = _fake(quieter)
+        second = scan.run_and_record(d, run=run2, which=which2)
+        assert second["new"] == [] and len(second["fixed"]) == 1, second
+        assert scan.exit_code(second, fail_on="high", new_only=True) == 0
+        assert scan.exit_code(second, fail_on="high") == 1  # the rest are still there
+        broken = dict(GOOD, **{"osv-scanner": (127, "")})
+        run3, which3 = _fake(broken)
+        latest = paths.state("security", "scan-latest.json")
+        before = open(latest).read()
+        third = scan.run_and_record(d, run=run3, which=which3)
+        assert third["errors"] and open(latest).read() == before, "a failed scan was saved as the baseline"
+        fourth = scan.run_and_record(d, run=run2, which=which2)
+        assert fourth["new"] == [], "a failed scan became the baseline"
+    finally:
+        rm(d)
+
+
+@_isolated_state
+def test_a_partial_scan_keeps_the_other_tools_baseline():
+    d = _project()
+    try:
+        run, which = _fake(GOOD)
+        scan.run_and_record(d, run=run, which=which)
+        scan.run_and_record(d, only=["gitleaks"], run=run, which=which)
+        full = scan.run_and_record(d, run=run, which=which)
+        assert full["new"] == [], full["new"]
+    finally:
+        rm(d)
+
+
+def test_scan_cli_runs_with_no_scanners_and_says_so():
+    d = tmpdir()
+    try:
+        env = dict(os.environ, AOS_HOME=d, PATH="/nonexistent")
+        r = subprocess.run(CLI + ["scan", "--path", d], capture_output=True, text=True, env=env)
+        out = json.loads(r.stdout)
+        assert r.returncode == 0 and out["ran"] == [] and len(out["skipped"]) == 4, (r.returncode, out)
+        r = subprocess.run(CLI + ["scan", "--path", d, "--require", "gitleaks"], capture_output=True, text=True, env=env)
+        assert r.returncode == 2
+    finally:
+        rm(d)
+
+
+# --- S3: aos advisories ----------------------------------------------------
+
+def test_version_ranges():
+    cases = [("1.2.2", ">= 1.0.0, < 1.2.3", True), ("1.2.3", ">= 1.0.0, < 1.2.3", False),
+             ("0.9.0", ">= 1.0.0, < 1.2.3", False), ("2.0.0-beta.1", "< 2.0.0-beta.2", True),
+             ("2.0.0", "< 2.0.0-beta.2", False), ("2.0.0-beta.10", "< 2.0.0-beta.2", False),
+             ("4.17.20", "<= 4.17.20", True), ("1.0.0", "= 1.0.0", True), ("1.0.1", "= 1.0.0", False),
+             ("weird", "< 1.0.0", True)]
+    for v, rng, want in cases:
+        assert advisories.in_range(v, rng) is want, (v, rng)
+
+
+def test_lockfile_versions_v3_nested_and_v1():
+    d = tmpdir()
+    try:
+        write(os.path.join(d, "package-lock.json"), json.dumps({"lockfileVersion": 3, "packages": {
+            "": {"name": "app"}, "node_modules/lodash": {"version": "4.17.20"},
+            "node_modules/a/node_modules/lodash": {"version": "3.10.1"},
+            "node_modules/@scope/pkg": {"version": "1.0.0"}, "node_modules/local": {"link": True}}}))
+        got = advisories.lock_packages(d)
+        assert got == {"lodash": {"4.17.20", "3.10.1"}, "@scope/pkg": {"1.0.0"}}, got
+        write(os.path.join(d, "package-lock.json"), json.dumps({"lockfileVersion": 1, "dependencies": {
+            "a": {"version": "1.0.0", "dependencies": {"b": {"version": "2.0.0"}}}}}))
+        assert advisories.lock_packages(d) == {"a": {"1.0.0"}, "b": {"2.0.0"}}
+    finally:
+        rm(d)
+
+
+ADV = [{"ghsa_id": "GHSA-1111", "cve_id": "CVE-2026-1", "severity": "high", "summary": "proto pollution",
+        "vulnerabilities": [{"package": {"ecosystem": "npm", "name": "lodash"},
+                             "vulnerable_version_range": "< 4.17.21", "first_patched_version": "4.17.21"}]},
+       {"ghsa_id": "GHSA-2222", "cve_id": "CVE-2026-2", "severity": "low", "summary": "minor",
+        "vulnerabilities": [{"package": {"ecosystem": "npm", "name": "next"},
+                             "vulnerable_version_range": ">= 13.0.0, < 14.2.0", "first_patched_version": "14.2.0"}]},
+       {"ghsa_id": "GHSA-3333", "cve_id": None, "severity": "critical", "summary": "not ours",
+        "vulnerabilities": [{"package": {"ecosystem": "pip", "name": "lodash"}, "vulnerable_version_range": "< 9"}]},
+       {"ghsa_id": "GHSA-4444", "cve_id": None, "severity": "high", "summary": "patched already",
+        "vulnerabilities": [{"package": {"ecosystem": "npm", "name": "lodash"}, "vulnerable_version_range": "< 1.0.0"}]}]
+
+
+def _feeds(pages, kev=("CVE-2026-2",), status=200, kev_body=None, seen=None):
+    def fetch(url, headers):
+        if seen is not None:
+            seen.append((url, headers))
+        if "cisa.gov" in url:
+            return 200, {}, kev_body if kev_body is not None else json.dumps(
+                {"vulnerabilities": [{"cveID": c} for c in kev]})
+        if status != 200:
+            return status, {}, "{}"
+        i = int(url.split("page_cursor=")[1]) if "page_cursor=" in url else 0
+        hdr = {"Link": '<https://api.github.com/advisories?page_cursor=%d>; rel="next"' % (i + 1)} if i + 1 < len(pages) else {}
+        return 200, hdr, json.dumps(pages[i])
+    return fetch
+
+
+def _lock(d):
+    write(os.path.join(d, "package-lock.json"), json.dumps({"lockfileVersion": 3, "packages": {
+        "node_modules/lodash": {"version": "4.17.20"}, "node_modules/next": {"version": "14.1.0"}}}))
+
+
+@_isolated_state
+def test_advisories_match_page_through_mark_kev_and_report_each_once():
+    d = tmpdir()
+    try:
+        _lock(d)
+        calls = []
+        today = __import__("datetime").date(2026, 12, 12)
+        res = advisories.check(d, token="tok-123", fetch=_feeds([ADV[:2], ADV[2:]], seen=calls), today=today)
+        assert res["since"] == "2026-11-12", res["since"]
+        assert "modified=%3E%3D2026-11-12" in calls[0][0]
+        assert calls[0][1]["Authorization"] == "Bearer tok-123" and "tok-123" not in json.dumps(res)
+        assert sum("api.github.com" in u for u, _h in calls) == 2, "did not follow the next page"
+        hits = {h["ghsa"]: h for h in res["hits"]}
+        assert set(hits) == {"GHSA-1111", "GHSA-2222"}, hits
+        assert hits["GHSA-2222"]["kev"] and not hits["GHSA-1111"]["kev"]
+        assert advisories.exit_code(res) == 1
+        again = advisories.check(d, fetch=_feeds([ADV[:2], ADV[2:]]), today=today)
+        assert again["new"] == [] and again["since"] == "2026-12-12"
+        assert advisories.exit_code(again) == 0
+    finally:
+        rm(d)
+
+
+@_isolated_state
+def test_a_low_severity_kev_hit_still_fails_and_a_low_non_kev_does_not():
+    d = tmpdir()
+    try:
+        _lock(d)
+        res = advisories.check(d, fetch=_feeds([[ADV[1]]], kev=("CVE-2026-2",)))
+        assert advisories.exit_code(res, fail_on="high") == 1
+        paths.state("security", "advisories.json") and os.remove(paths.state("security", "advisories.json"))
+        res = advisories.check(d, fetch=_feeds([[ADV[1]]], kev=("CVE-OTHER",)))
+        assert advisories.exit_code(res, fail_on="high") == 0
+    finally:
+        rm(d)
+
+
+@_isolated_state
+def test_a_feed_failure_raises_and_does_not_move_the_watermark():
+    d = tmpdir()
+    try:
+        _lock(d)
+        today = __import__("datetime").date(2026, 12, 12)
+        for fetch in (_feeds([ADV], status=503), _feeds([ADV], kev_body='{"other": []}'),
+                      _feeds([ADV], kev_body="not json"), _feeds([{"not": "a list"}])):
+            try:
+                advisories.check(d, fetch=fetch, today=today)
+                raise AssertionError("no FeedError")
+            except advisories.FeedError:
+                pass
+        assert not os.path.exists(paths.state("security", "advisories.json")), "watermark moved on a failure"
+    finally:
+        rm(d)
+
+
+def test_advisories_cli_reports_an_unreachable_feed_as_exit_3():
+    d = tmpdir()
+    try:
+        _lock(d)
+        env = dict(os.environ, AOS_HOME=d, HTTPS_PROXY="http://127.0.0.1:9", https_proxy="http://127.0.0.1:9")
+        r = subprocess.run(CLI + ["advisories", "--path", d], capture_output=True, text=True, env=env, timeout=120)
+        out = json.loads(r.stdout)
+        assert r.returncode == 3 and "error" in out and "watermark not moved" in out["note"], (r.returncode, out)
+    finally:
+        rm(d)

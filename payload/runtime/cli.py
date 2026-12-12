@@ -9,8 +9,8 @@ if __package__ in (None, ""):  # allow `python3 runtime/cli.py`
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     __package__ = "runtime"
 
-from . import (adapter, artifacts, classify, evals, guards, learning, memlint, metrics,  # noqa: E402
-               models, paths, queue, registry, router, util, vault, workflow)
+from . import (adapter, advisories, artifacts, classify, evals, guards, learning, memlint,  # noqa: E402
+               metrics, models, paths, queue, registry, router, scan, util, vault, workflow)
 
 
 def out(obj):
@@ -23,6 +23,15 @@ def _policies():
         return learning.active(con)
     except Exception:
         return []
+
+
+def _queue_items(titles):
+    con = queue.connect()
+    ids = []
+    for t in titles:
+        cls = classify.classify(t, policies=_policies())
+        ids.append(queue.add(con, t, "", (), cls["depth"], cls["risk"]["level"], classification=cls))
+    return ids
 
 
 def _adapter():
@@ -131,12 +140,55 @@ def main(argv=None):
                    nargs="?", default="status")
     p.add_argument("args", nargs="*")
     sub.add_parser("claims", help="which sessions edited which files in this repo (last 2h)")
+    p = sub.add_parser("scan", help="run the installed security scanners (npm audit, osv-scanner, gitleaks, "
+                                    "semgrep); exit 1 on findings, 2 on a missing --require tool, 3 on a scanner error")
+    p.add_argument("--path", default=".")
+    p.add_argument("--tools", default="", help="comma list; default every installed one")
+    p.add_argument("--fail-on", default="high", choices=scan.SEVERITIES)
+    p.add_argument("--new-only", action="store_true", help="fail only on findings new since the last scan")
+    p.add_argument("--require", default="", help="comma list of tools that must be installed")
+    p.add_argument("--queue", action="store_true", help="add each new finding at --fail-on or above to the queue")
+    p = sub.add_parser("advisories", help="new GitHub advisories (and CISA KEV) hitting package-lock.json; "
+                                          "exit 1 on a new hit, 3 when a feed cannot be read")
+    p.add_argument("--path", default=".")
+    p.add_argument("--since", default=None, help="YYYY-MM-DD; default the last successful run, or 30 days")
+    p.add_argument("--fail-on", default="medium", choices=advisories.SEVERITIES)
+    p.add_argument("--queue", action="store_true", help="add each new hit to the queue")
 
     a = ap.parse_args(argv)
     if not a.cmd:
         ap.print_help()
         return 2
 
+    if a.cmd == "scan":
+        root = os.path.abspath(a.path)
+        only = [t.strip() for t in a.tools.split(",") if t.strip()] or None
+        res = scan.run_and_record(root, only)
+        code = scan.exit_code(res, a.fail_on, a.new_only, [t.strip() for t in a.require.split(",") if t.strip()])
+        if a.queue:
+            floor = scan.SEVERITIES.index(a.fail_on)
+            res["queued"] = _queue_items(["Security finding (%s): %s %s at %s" % (f["severity"], f["tool"], f["id"],
+                                                                                   f["where"])
+                                          for f in res["new"] if scan.SEVERITIES.index(f["severity"]) >= floor])
+        res["exit"] = code
+        out(res)
+        return code
+    if a.cmd == "advisories":
+        root = os.path.abspath(a.path)
+        token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+        try:
+            res = advisories.check(root, a.since, token)
+        except advisories.FeedError as exc:
+            out({"error": str(exc), "exit": 3, "note": "watermark not moved; the next run retries this window"})
+            return 3
+        code = advisories.exit_code(res, a.fail_on)
+        if a.queue:
+            res["queued"] = _queue_items(["Advisory %s%s (%s): %s %s, patched in %s" % (
+                h["ghsa"], " KEV" if h["kev"] else "", h["severity"], h["package"], ",".join(h["installed"]),
+                h["patched"] or "no fix yet") for h in res["new"]])
+        res["exit"] = code
+        out(res)
+        return code
     if a.cmd == "claims":
         from runtime import claims
         rows = claims.others(os.getcwd(), None)
