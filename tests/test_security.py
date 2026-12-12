@@ -396,7 +396,7 @@ def test_ordinary_prompts_with_security_words_stay_normal():
                    "list vulnerabilities column sort order", "show cve-2024 ids in the advisory table",
                    "build the audit log page"):
         c = classify.classify(prompt)
-        assert c["risk"]["level"] == "normal", (prompt, c["risk"])
+        assert c["risk"]["level"] in ("normal", "elevated") and "orchestrator" not in c["agents"], (prompt, c["risk"])
 
 
 def test_short_security_prompts_reach_the_lane():
@@ -473,13 +473,21 @@ def test_a_seen_advisory_is_new_again_when_it_joins_kev():
 
 
 def test_real_security_questions_stay_high_and_near_misses_stay_normal():
-    for prompt in ("is this endpoint exploitable", "check if we are affected by CVE-2024-3094",
-                   "write a threat model for the api", "is there a vulnerability in this regex",
+    for prompt in ("check if we are affected by CVE-2024-3094",
+                   "write a threat model for the api",
                    "are there any vulnerabilities in the login route", "patch the zero-day in our upload handler",
-                   "do a security review of the checkout flow"):
+                   "patch the zero-day in openssl", "check whether CVE-2025-1234 hits our lockfile",
+                   "audit dependencies for known CVEs", "do a security review of the checkout flow"):
         assert classify.risk(prompt)["level"] in ("high", "critical"), prompt
-    for prompt in ("list the zero day in March on the calendar", "write a blog post about security review culture"):
+    for prompt in ("write a blog post about security review culture",
+                   "the onboarding has a security review step label to rename"):
         assert classify.risk(prompt)["level"] == "normal", (prompt, classify.risk(prompt))
+    # A bare security word, in copy or in a real question, is elevated: a look, never the full lane.
+    for prompt in ("is this endpoint exploitable", "is there a vulnerability in this regex",
+                   "is our image upload vulnerable to RCE", "can an attacker bypass the rate limit",
+                   "make the exploitable-bugs counter chip smaller", "show the zero day in the calendar widget",
+                   "list the zero day in March on the calendar"):
+        assert classify.risk(prompt)["level"] == "elevated", (prompt, classify.risk(prompt))
 
 
 @_isolated_state
@@ -493,7 +501,9 @@ def test_a_bad_advisory_page_or_corrupt_state_is_a_feed_error_not_a_crash():
                 raise AssertionError("no FeedError for %r" % page)
             except advisories.FeedError:
                 pass
-        write(scan.state_file(d, "advisories.json"), json.dumps({"last_run": "garbage", "seen": 5}))
+        write(scan.state_file(d, "advisories.json"), json.dumps(["not", "a", "dict"]))
+        advisories.check(d, fetch=_feeds([ADV[:2]]))
+        write(scan.state_file(d, "advisories.json"), json.dumps({"last_run": "garbage", "seen": [{"x": 1}]}))
         res = advisories.check(d, fetch=_feeds([ADV[:2]]), today=__import__("datetime").date(2026, 12, 12))
         assert res["since"] == "2026-11-12" and len(res["new"]) == 2, res
     finally:

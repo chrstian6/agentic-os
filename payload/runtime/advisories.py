@@ -169,6 +169,8 @@ def check(root, since=None, token=None, fetch=_fetch, today=None):
     from .scan import state_file
     state_path = state_file(root, "advisories.json")
     st = util.load_json(state_path, {}) or {}
+    if not isinstance(st, dict):
+        st = {}
     # GitHub filters `modified` by UTC date; re-read one day back so no edge of a day is lost.
     today = today or datetime.datetime.now(datetime.timezone.utc).date()
     if not since and st.get("last_run"):
@@ -176,8 +178,7 @@ def check(root, since=None, token=None, fetch=_fetch, today=None):
             since = (datetime.date.fromisoformat(str(st["last_run"])) - datetime.timedelta(days=1)).isoformat()
         except ValueError:
             since = None  # corrupt state: fall back to the first-run window
-    if not isinstance(st.get("seen"), list):
-        st["seen"] = []
+    st["seen"] = [x for x in st.get("seen") or [] if isinstance(x, str)] if isinstance(st.get("seen"), list) else []
     since = since or (today - datetime.timedelta(days=FIRST_RUN_DAYS)).isoformat()
     packages = lock_packages(root)
     advs, kev = github_advisories(since, token, fetch), kev_cves(fetch)

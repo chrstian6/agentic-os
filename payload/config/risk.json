@@ -130,7 +130,6 @@
         "security audit",
         "security hunt",
         "security review of",
-        "a security review",
         "security issue",
         "pentest",
         "penetration test",
@@ -147,16 +146,28 @@
         "cve advisory",
         "zero-day in our",
         "zero day in our",
-        "zero-day in the",
-        "zero day in the",
-        "exploitable",
+        "patch the zero-day",
+        "patch the zero day",
+        "affected by cve-",
         "affected by cve",
         "threat model for",
-        "vulnerability in",
-        "vulnerabilities in",
-        "any vulnerabilit"
+        "any vulnerabilit",
+        "known cve",
+        "hits our lockfile"
       ],
       "points": 5
+    },
+    "security_word": {
+      "patterns": [
+        "vulnerab",
+        "exploit",
+        "zero-day",
+        "zero day",
+        "cve-",
+        "attacker",
+        "rce"
+      ],
+      "points": 2
     }
   },
   "level_thresholds": {
