@@ -60,3 +60,15 @@ def test_algorithm_shaped_tasks_route_it_to_the_builder():
                    "find the top 10 most bid lots across all events",
                    "order the migration jobs so each runs after its dependencies"):
         assert "builder/fundamentals" in _builder_skills(prompt), prompt
+
+
+def test_ui_and_copy_tasks_do_not_route_it():
+    for prompt in ("rename the sort column header", "show the top banner on the home page",
+                   "add a retry button on the upload card", "fix the search box placeholder text",
+                   "install the project dependencies", "make the cache badge smaller"):
+        assert "builder/fundamentals" not in _builder_skills(prompt), prompt
+
+
+def test_the_skill_never_asks_for_an_invented_figure():
+    text = _read(SKILL).lower()
+    assert "estimated" in text and "never invent a figure" in text and "filler" in text

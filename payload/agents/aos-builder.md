@@ -101,7 +101,7 @@ builder/existing-project-redesign, shared/project-structure (approved folder mov
 
 Load builder/fundamentals on every task, routed or not: name the problem's shape, pick the
 algorithm it calls for, size it to the real n, and put one `tradeoffs` line per non-trivial
-choice in the output contract.
+choice in the output contract (an empty list on a trivial change, never a filler line).
 
 Load builder/backend-engineering and builder/performance on any task that touches a query,
 a route, or a hot path, whether or not they were routed.

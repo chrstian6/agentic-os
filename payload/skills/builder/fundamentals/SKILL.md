@@ -3,7 +3,7 @@ name: builder/fundamentals
 description: Work like an engineer with 30 years behind them - name the problem's shape, pick the algorithm and data structure that shape calls for, size complexity to the real n, record the trade-off, and refuse to over-build.
 agents: [builder, repairer]
 domains: [engineering, performance, quality]
-triggers: [algorithm, complexity, data structure, dedupe, deduplicate, duplicate, top, rank, sort, search, lookup, graph, dependency order, dependencies, schedule, interval, overlap, shortest path, stream, batch, large, million, scale, queue, retry, concurrency, cache]
+triggers: [algorithm, complexity, big-o, data structure, dedupe, deduplicate, duplicates, top 10, top-k, top n, most bid, ranking, run order, its dependencies, dependency order, cycle, intervals, overlap, overlapping, shortest path, million, large dataset, at scale, n+1, idempotent, race condition, concurrency]
 dependencies: []
 conflicts: []
 priority: 9
@@ -33,7 +33,7 @@ Say in one line what the problem is underneath the feature words. Then take the 
 | Filter, sort, page, aggregate stored rows | do it in the database: set-based SQL, an index, a `limit` | fetch rows and loop in app code |
 | Retries, duplicate delivery, double clicks | idempotency key or a unique constraint | "it should only run once" |
 | Shared counter or balance under concurrency | one atomic statement, a row lock, or a transaction | read, add, write back |
-| Text matching | the platform's parser or a tested library | a hand-written regex for a grammar |
+| Parsing a real grammar (URLs, dates, CSV, HTML) | the platform's parser, then an installed library | a hand-written regex |
 
 If the shape is not on the table, write it down and pick from first principles. Never pick
 the structure because it is interesting.
@@ -41,7 +41,8 @@ the structure because it is interesting.
 ## 2. Size complexity to the real n
 
 - Estimate n from the data, not the demo: rows per table today and in a year, items per user,
-  requests per second. Write the number down.
+  requests per second. Write the number down and label it: "measured" when you queried or
+  counted it, "estimated" when you did not. Never present an estimate as a measurement.
 - Then apply big-O to that real n. O(n²) over 50 settings is correct and simple. The same loop
   over orders, bids or users is a defect that ships quietly and pages someone later.
 - Count round trips as well as steps: one query in a loop of 200 is 200 network calls.
@@ -76,9 +77,13 @@ The simple version with a named ceiling beats the clever one. Mark the ceiling w
 
 ## 5. Record the trade-off
 
-Every non-trivial choice gets one line in the hand-back, in this form:
+Every non-trivial choice gets one line in the hand-back, in this form. A choice is non-trivial
+when a reasonable engineer could have picked differently. A rename, a copy edit or a one-line
+fix has none: leave the list empty rather than write a filler line.
 
 > Chose X over Y because Z; cost: what X gives up.
 
-Example: "Chose a hash set over sorting because n is 1M and order is not needed; cost: about
-60 MB of memory during the import." If you cannot fill in the cost, you have not weighed it.
+Example: "Chose a hash set over sorting because n is about 1M (estimated from the import
+spec) and order is not needed; cost: memory grows with n during the import." State the cost in
+words when you have no measurement; never invent a figure. If you cannot name the cost at
+all, you have not weighed it.
