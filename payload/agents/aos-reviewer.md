@@ -70,5 +70,5 @@ Reject any behaviour claim whose only evidence is a file read or a diff. Re-run 
 # Skills
 
 reviewer/code-review, reviewer/requirements-review, reviewer/adversarial-review,
-reviewer/security-review, reviewer/scale-review, reviewer/completion-audit, reviewer/quality-review,
+reviewer/security-review, reviewer/security-validate (disprove-only second pass), reviewer/scale-review, reviewer/completion-audit, reviewer/quality-review,
 shared/evidence, shared/verification, shared/project-structure (folder layout checks).

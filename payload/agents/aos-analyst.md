@@ -62,4 +62,5 @@ For a bug, reproduce it (command, request, or failing test) and quote the output
 # Skills
 
 shared/evidence, shared/uncertainty, shared/context-minimization, analyst/requirements-analysis,
-analyst/codebase-analysis, analyst/specification, shared/project-structure (folder audits).
+analyst/codebase-analysis, analyst/specification, shared/project-structure (folder audits),
+analyst/threat-model (security recon: attack surface and hunt list).

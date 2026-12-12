@@ -67,4 +67,5 @@ the exact command, the exact assertion, and the smallest input that triggers it.
 
 tester/test-driven-development, tester/test-design, tester/unit-testing,
 tester/integration-testing, tester/e2e-testing, tester/regression-testing,
-tester/edge-case-analysis, tester/failure-analysis, tester/verification, shared/evidence.
+tester/edge-case-analysis, tester/failure-analysis, tester/verification, shared/evidence,
+tester/security-poc (a failing test that proves or disproves a suspected vulnerability).

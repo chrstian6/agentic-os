@@ -133,7 +133,16 @@
       "pii": 3,
       "prod": 2,
       "production": 3,
-      "secret": 3
+      "secret": 3,
+      "security audit": 6,
+      "security hunt": 6,
+      "vulnerabilit": 3,
+      "zero-day": 4,
+      "zero day": 4,
+      "pentest": 5,
+      "penetration test": 5,
+      "threat model": 3,
+      "exploit": 2
     },
     "scope": {
       "across the": 2,

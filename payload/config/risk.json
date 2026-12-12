@@ -124,6 +124,21 @@
         "drop column"
       ],
       "points": 3
+    },
+    "vulnerability": {
+      "patterns": [
+        "vulnerabilit",
+        "security audit",
+        "security hunt",
+        "pentest",
+        "penetration test",
+        "zero-day",
+        "zero day",
+        "exploit",
+        "threat model",
+        "cve-"
+      ],
+      "points": 5
     }
   },
   "level_thresholds": {

@@ -333,6 +333,75 @@
    "mode": "single",
    "delegate": false,
    "fan_out": false
+  },
+  {
+   "id": "route-security-audit",
+   "kind": "route",
+   "prompt": "run a security audit and hunt for vulnerabilities in the repo",
+   "must": [
+    [
+     "orchestrator/security-hunt"
+    ],
+    [
+     "analyst/threat-model"
+    ],
+    [
+     "reviewer/security-review",
+     "reviewer/security-validate"
+    ]
+   ],
+   "mustnot": [
+    "builder/design-taste"
+   ]
+  },
+  {
+   "id": "route-security-diff-review",
+   "kind": "route",
+   "prompt": "review this diff for security vulnerabilities before merge",
+   "must": [
+    [
+     "reviewer/security-review"
+    ]
+   ],
+   "mustnot": [
+    "orchestrator/security-hunt"
+   ]
+  },
+  {
+   "id": "route-advisory-variants",
+   "kind": "route",
+   "prompt": "a new CVE advisory hit one of our npm dependencies; check for zero-day style variants in our code",
+   "must": [
+    [
+     "researcher/variant-analysis"
+    ]
+   ],
+   "mustnot": []
+  },
+  {
+   "id": "route-security-poc",
+   "kind": "route",
+   "prompt": "write a proof of concept test for the suspected auth bypass",
+   "must": [
+    [
+     "tester/security-poc"
+    ]
+   ],
+   "mustnot": []
+  },
+  {
+   "id": "risk-vuln-hunt",
+   "kind": "risk",
+   "prompt": "check the repo for vulnerabilities",
+   "min": "high",
+   "max": "critical"
+  },
+  {
+   "id": "risk-author-bio",
+   "kind": "risk",
+   "prompt": "fix a typo in the author bio",
+   "min": "normal",
+   "max": "normal"
   }
  ]
 }
