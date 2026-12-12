@@ -61,4 +61,5 @@ Reproduce the failure by running it before the fix and run the same command afte
 # Skills
 
 repairer/systematic-debugging, repairer/root-cause-analysis, repairer/regression-repair,
-repairer/failure-analysis, repairer/verification, shared/evidence, shared/failure-recovery.
+repairer/failure-analysis, repairer/verification, shared/evidence, shared/failure-recovery,
+builder/fundamentals (when the fix changes an algorithm or data structure).

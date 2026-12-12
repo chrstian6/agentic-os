@@ -1,5 +1,5 @@
 {
-  "count": 67,
+  "count": 68,
   "generated_from": "skills/**/SKILL.md",
   "schema_version": 1,
   "skills": {
@@ -422,6 +422,57 @@
       "weak_context": [],
       "weak_triggers": [],
       "words": 335
+    },
+    "builder/fundamentals": {
+      "agents": [
+        "builder",
+        "repairer"
+      ],
+      "conflicts": [],
+      "dependencies": [],
+      "description": "Work like an engineer with 30 years behind them - name the problem's shape, pick the algorithm and data structure that shape calls for, size complexity to the real n, record the trade-off, and refuse to over-build.",
+      "domains": [
+        "engineering",
+        "performance",
+        "quality"
+      ],
+      "has_tests": false,
+      "name": "builder/fundamentals",
+      "path": "skills/builder/fundamentals/SKILL.md",
+      "priority": 9,
+      "triggers": [
+        "algorithm",
+        "complexity",
+        "data structure",
+        "dedupe",
+        "deduplicate",
+        "duplicate",
+        "top",
+        "rank",
+        "sort",
+        "search",
+        "lookup",
+        "graph",
+        "dependency order",
+        "dependencies",
+        "schedule",
+        "interval",
+        "overlap",
+        "shortest path",
+        "stream",
+        "batch",
+        "large",
+        "million",
+        "scale",
+        "queue",
+        "retry",
+        "concurrency",
+        "cache"
+      ],
+      "version": "1.0.0",
+      "weak_context": [],
+      "weak_triggers": [],
+      "words": 770
     },
     "builder/hallmark": {
       "agents": [
@@ -1952,7 +2003,7 @@
       ],
       "conflicts": [],
       "dependencies": [],
-      "description": "Work at the level of an engineer with ten years in production - read before writing, find the blast radius, change only the affected snippet, rule out false positives, prove it, and say plainly what is uncertain.",
+      "description": "Work at the level of an engineer with 30 years in production - read before writing, find the blast radius, change only the affected snippet, rule out false positives, prove it, and say plainly what is uncertain.",
       "domains": [
         "quality",
         "engineering"

@@ -1,0 +1,84 @@
+---
+name: builder/fundamentals
+description: Work like an engineer with 30 years behind them - name the problem's shape, pick the algorithm and data structure that shape calls for, size complexity to the real n, record the trade-off, and refuse to over-build.
+agents: [builder, repairer]
+domains: [engineering, performance, quality]
+triggers: [algorithm, complexity, data structure, dedupe, deduplicate, duplicate, top, rank, sort, search, lookup, graph, dependency order, dependencies, schedule, interval, overlap, shortest path, stream, batch, large, million, scale, queue, retry, concurrency, cache]
+dependencies: []
+conflicts: []
+priority: 9
+version: 1.0.0
+---
+
+# Fundamentals
+
+`project/lazy` decides how much to build. This decides what the code you do build is made of.
+An experienced engineer is not the one who knows the most patterns. It is the one who
+recognises the problem's shape in the first minute and reaches for the boring, correct tool.
+
+## 1. Name the shape before writing a line
+
+Say in one line what the problem is underneath the feature words. Then take the matching tool:
+
+| Shape | Reach for | Not |
+|---|---|---|
+| Lookup, membership, dedupe, join two lists | hash map or set, O(n) | nested loops, O(n²) |
+| Search in sorted data, "first time X holds" | binary search, O(log n) | a scan |
+| Top-k, "the N largest" | heap of size k, or the database `order by ... limit k` | sort everything |
+| Ranges, bookings, overlaps | sort by start, then one sweep | compare every pair |
+| Run things after their dependencies, detect a cycle | topological sort (Kahn) | repeated passes until it settles |
+| Fewest hops | BFS; weighted edges: Dijkstra | DFS and hope |
+| Counting, grouping, running totals | single pass with a map or accumulator | re-scanning per item |
+| Data bigger than memory, a feed, a log | single pass, bounded memory, streaming | load it all |
+| Filter, sort, page, aggregate stored rows | do it in the database: set-based SQL, an index, a `limit` | fetch rows and loop in app code |
+| Retries, duplicate delivery, double clicks | idempotency key or a unique constraint | "it should only run once" |
+| Shared counter or balance under concurrency | one atomic statement, a row lock, or a transaction | read, add, write back |
+| Text matching | the platform's parser or a tested library | a hand-written regex for a grammar |
+
+If the shape is not on the table, write it down and pick from first principles. Never pick
+the structure because it is interesting.
+
+## 2. Size complexity to the real n
+
+- Estimate n from the data, not the demo: rows per table today and in a year, items per user,
+  requests per second. Write the number down.
+- Then apply big-O to that real n. O(n²) over 50 settings is correct and simple. The same loop
+  over orders, bids or users is a defect that ships quietly and pages someone later.
+- Count round trips as well as steps: one query in a loop of 200 is 200 network calls.
+- Memory is a cost too: holding every row to sort it can be worse than the slower query.
+
+## 3. Fundamentals that do not change
+
+- **Invariants:** name what must always be true (a balance never negative, one winner per lot)
+  and enforce it where it cannot be bypassed: a constraint, a transaction, one function.
+- **Boundaries:** empty input, one item, the maximum, duplicates, unicode, time zones, money
+  in integer minor units, never floats.
+- **Failure:** timeouts, partial writes, a retry that runs twice, a dependency that is down.
+  Decide what happens, or say it is out of scope.
+- **State:** fewer places that hold the same fact. A cache is a second copy; it needs a rule
+  for when it is invalidated and how stale a user may see it.
+- **Concurrency:** two requests at once is the normal case, not the edge case.
+
+## 4. Do not over-build
+
+These are the tells. Each one needs a reason you can state, or it goes:
+
+- an interface or base class with one implementation;
+- a factory, registry or plugin system for one product;
+- a config option for a value that never changes;
+- a cache with no invalidation rule, or one added before a measurement;
+- a new dependency for what 10 lines or the standard library already do;
+- a generic helper written for the first use case, not the second;
+- concurrency, queues or workers for work that finishes in milliseconds.
+
+The simple version with a named ceiling beats the clever one. Mark the ceiling with a
+`ponytail:` comment that says what would trigger the upgrade.
+
+## 5. Record the trade-off
+
+Every non-trivial choice gets one line in the hand-back, in this form:
+
+> Chose X over Y because Z; cost: what X gives up.
+
+Example: "Chose a hash set over sorting because n is 1M and order is not needed; cost: about
+60 MB of memory during the import." If you cannot fill in the cost, you have not weighed it.
