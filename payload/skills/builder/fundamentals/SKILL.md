@@ -24,12 +24,13 @@ Say in one line what the problem is underneath the feature words. Then take the 
 |---|---|---|
 | Lookup, membership, dedupe, join two lists | hash map or set, O(n) | nested loops, O(n²) |
 | Search in sorted data, "first time X holds" | binary search, O(log n) | a scan |
-| Top-k, "the N largest" | heap of size k, or the database `order by ... limit k` | sort everything |
+| Top-k, "the N largest" | heap of size k, O(n log k), or the database `order by ... limit k` | sort everything, O(n log n) |
 | Ranges, bookings, overlaps | sort by start, then one sweep | compare every pair |
 | Run things after their dependencies, detect a cycle | topological sort (Kahn) | repeated passes until it settles |
-| Fewest hops | BFS; weighted edges: Dijkstra | DFS and hope |
+| Fewest hops | BFS; weighted edges: Dijkstra (non-negative weights only; a negative edge needs Bellman-Ford) | DFS and hope |
 | Counting, grouping, running totals | single pass with a map or accumulator | re-scanning per item |
 | Data bigger than memory, a feed, a log | single pass, bounded memory, streaming | load it all |
+| Paging a list that grows or changes | keyset pagination (`where (created_at, id) < ($1, $2) order by ... limit n`) on an index | `offset`, which scans every skipped row and shifts when rows are added |
 | Filter, sort, page, aggregate stored rows | do it in the database: set-based SQL, an index, a `limit` | fetch rows and loop in app code |
 | Retries, duplicate delivery, double clicks | idempotency key or a unique constraint | "it should only run once" |
 | Shared counter or balance under concurrency | one atomic statement, a row lock, or a transaction | read, add, write back |

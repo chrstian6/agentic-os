@@ -28,7 +28,7 @@ def _builder_skills(prompt):
 def test_the_skill_maps_problem_shapes_to_algorithms():
     text = _read(SKILL).lower()
     for needle in ("hash", "binary search", "heap", "topological", "sweep", "bfs", "dijkstra",
-                   "single pass", "idempoten", "in the database"):
+                   "single pass", "idempoten", "in the database", "non-negative", "keyset", "o(n log k)"):
         assert needle in text, needle
 
 
@@ -65,7 +65,9 @@ def test_algorithm_shaped_tasks_route_it_to_the_builder():
 def test_ui_and_copy_tasks_do_not_route_it():
     for prompt in ("rename the sort column header", "show the top banner on the home page",
                    "add a retry button on the upload card", "fix the search box placeholder text",
-                   "install the project dependencies", "make the cache badge smaller"):
+                   "install the project dependencies", "make the cache badge smaller",
+                   "fix the top nav padding", "update the search results empty-state copy",
+                   "make the hero image large"):
         assert "builder/fundamentals" not in _builder_skills(prompt), prompt
 
 
