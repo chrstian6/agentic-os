@@ -30,7 +30,7 @@ Say in one line what the problem is underneath the feature words. Then take the 
 | Fewest hops | BFS; weighted edges: Dijkstra (non-negative weights only; a negative edge needs Bellman-Ford) | DFS and hope |
 | Counting, grouping, running totals | single pass with a map or accumulator | re-scanning per item |
 | Data bigger than memory, a feed, a log | single pass, bounded memory, streaming | load it all |
-| Paging a list that grows or changes | keyset pagination (`where (created_at, id) < ($1, $2) order by ... limit n`) on an index | `offset`, which scans every skipped row and shifts when rows are added |
+| Paging a list that grows or changes | keyset pagination (`where (created_at, id) < ($1, $2) order by created_at desc, id desc limit n`) on an index | `offset`, which scans every skipped row and shifts when rows are added |
 | Filter, sort, page, aggregate stored rows | do it in the database: set-based SQL, an index, a `limit` | fetch rows and loop in app code |
 | Retries, duplicate delivery, double clicks | idempotency key or a unique constraint | "it should only run once" |
 | Shared counter or balance under concurrency | one atomic statement, a row lock, or a transaction | read, add, write back |
@@ -114,7 +114,8 @@ what input breaks it. Then check the classes that cause most production bugs:
 it expects (types, nulls, order, errors). A change that is correct alone can break a caller.
 
 **Prove each suspicion:** write the input that would break it as a test and run it. A
-suspicion you did not run is a question, not a finding.
+suspicion you did not run is a question, not a finding. Keep the test only if it guards
+the change or a real bug; delete throwaway probes before the hand-back.
 
 **Out-of-scope bugs:** a bug you find outside your task goes in `bugs_found` with file:line and
 the input that triggers it. Report it; do not fix it in this diff unless the task needs it.
