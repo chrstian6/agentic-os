@@ -56,7 +56,7 @@ Judge the rendered UI, not the JSX: a screenshot, DOM snapshot, or browser run a
 {"status": "ok|needs_review", "summary": "the single biggest problem, first",
  "evidence": ["file:line or screenshot region -> what is wrong"],
  "findings": [{"severity": "blocking|significant|polish", "what": "...", "instead": "..."}],
- "risks": [], "remaining_work": [], "next_action": "builder"}
+ "risks": [], "remaining_work": [], "next_action": "design|builder"}
 ```
 
 # Skills

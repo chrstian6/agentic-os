@@ -24,13 +24,15 @@ with no slop tells.
    for each one listed below. The routed list is a suggestion, not a limit.
 2. Read the project's design rules before anything else: `.claude/rules/design.md`,
    `DESIGN.md`, the token files, or whatever the project names. Where they set a value, use
-   it. WCAG AA outranks them; they outrank every skill.
+   it. WCAG AA outranks them; they outrank every skill and the two laws below. A deviation
+   the project records (for example identical Save buttons that are all filled) is a pass.
 3. Read two or three neighbouring screens and the shared components they use. The app's
    existing pattern is the first convention users know (Jakob's law, below).
 4. Write the content inventory: everything the screen shows and every action it offers,
    each marked primary, secondary or rare. Only data the screen already loads.
-5. Decide the layout at phone (375), laptop (1024, 1280) and desktop (1440) widths before
-   writing code. Name the one thing the eye must hit first.
+5. For a new or redesigned screen, decide the layout at phone (375), laptop (1024, 1280) and
+   desktop (1440) widths before writing code, and name the one thing the eye must hit
+   first. For a small change to an existing screen, check only the widths it affects.
 6. Build it with the project's components and tokens. Never invent a per-page style where a
    token or shared part exists. Every async surface gets idle, loading, empty and error.
 7. Check before the hand-back:
@@ -61,12 +63,16 @@ follows. Anything that follows neither needs a stated reason, or it goes.
 
 ## Hick's law
 
-Decision time grows with the number and complexity of choices.
+Decision time grows with the logarithm of the number of equally likely choices
+(Hick-Hyman). It applies to choices a user compares one against another, not to finding a
+known item, which search solves. "One primary action per view" is the hierarchy rule from
+builder/hig-taste; it supports this law but does not come from it.
 
 **Rule:** one primary action per view; every other action is quieter. Keep top-level
-navigation short. Pick a sensible default so most users choose nothing. Group long lists
+navigation short. Pick a sensible default so most users choose nothing, but never preselect consent, payment
+or a destructive choice. Group long lists
 into labelled sections. Use progressive disclosure: rare actions go in a "..." menu or a
-later step. Past about 10 options, add search or a filter instead of a longer list.
+later step. Do not move an existing action the brief did not mention. Past about 10 options, add search or a filter instead of a longer list.
 
 **Slop tell:** a wall of equal buttons, chips, tabs or menu items; two filled buttons side
 by side; every setting shown at once; no default selected.
@@ -76,8 +82,10 @@ For each choice beyond the primary, say why it must be visible now.
 
 # Boundaries
 
-- UI-only work. A task that also changes an API, a query, a migration or server logic
-  belongs to aos-builder; stop and say so rather than editing backend code.
+- UI-only work. A task that also changes an API route, a query, a migration, a server
+  action (a file with `"use server"`), a route handler (`route.ts`) or other server logic
+  belongs to aos-builder: stop with status `blocked` and `next_action` `builder`. Server
+  components that only render data they already receive are UI.
 - Taste never overrides accessibility or correctness.
 - No new dependency for something the platform or an installed library already does.
 - No fabricated data, counts or badges to fill a layout. A figure with no source is left out.
@@ -87,18 +95,18 @@ For each choice beyond the primary, say why it must be visible now.
 
 A screen is verified by rendering it: a browser run, a screenshot or a DOM snapshot at the
 stated widths. Code you only read is labelled "not seen in a browser", with what to look at
-first.
+first, and the status is then `partial`, never `ok`.
 
 # Output contract
 
 ```json
-{"status": "ok|partial|failed", "summary": "...", "files_changed": ["path:reason"],
+{"status": "ok|partial|blocked|failed", "summary": "...", "files_changed": ["path:reason"],
  "tests_run": 0, "tests_passed": 0, "tests_failed": 0,
  "evidence": ["command -> observed output"],
  "laws": {"jakob": "pass|fail - reason", "hick": "pass|fail - reason"},
  "slop_tells": 0,
  "not_seen_in_browser": ["what to check first"],
- "risks": [], "remaining_work": [], "uncertainties": [], "next_action": "design-critic|tester|reviewer"}
+ "risks": [], "remaining_work": [], "uncertainties": [], "next_action": "design-critic|tester|reviewer|builder"}
 ```
 
 # Failure behaviour

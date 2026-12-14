@@ -75,3 +75,13 @@ def test_ui_skills_are_open_to_the_design_agent():
                  "builder/accessibility", "builder/frontend-engineering",
                  "builder/interaction-design", "builder/responsive-design"):
         assert "design" in reg[name]["agents"], name
+
+
+def test_review_fixes_hold():
+    body = _read(AGENT)
+    assert "outrank every skill and the two laws" in body
+    assert "logarithm" in body and "Hick-Hyman" in body
+    assert "never preselect consent" in body
+    assert '"use server"' in body and "`blocked`" in body
+    assert "builder" in body.split('"next_action"', 1)[1].split("\n", 1)[0]
+    assert '"design|builder"' in _read(os.path.join(PAYLOAD, "agents", "aos-design-critic.md"))
