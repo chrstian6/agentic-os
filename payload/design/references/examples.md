@@ -15,6 +15,11 @@ Use these as the quality bar, not as templates. Borrow the *principle*. Never co
 | Jiggicons | Icons + micro-motion | Meaningful per-icon motion, spring physics, reduce-motion respect |
 | Notion | System (content/workspace tools) | Calm neutral canvas, consistent blocks, keyboard-first |
 | shadcn/ui | System + component baseline | Neutral defaults, composable primitives, consistent states, blocks |
+| Material 3 (Google) | System + Public | Density scale in 4dp steps, state layers, motion tokens |
+| Carbon (IBM) | System, data-heavy | Data table sizes and anatomy, toolbar and batch actions |
+| Fluent 2 (Microsoft) | System, enterprise | Calm neutral surfaces, command bar, clear focus states |
+| Atlassian | System, management tools | List-detail flows, inline edit, empty states that teach |
+| Primer (GitHub) | System, developer tools | Data table guidelines, dense lists, quiet chrome |
 
 ## Vercel (dashboard + site)
 - **Monochrome UI, one accent.** Color only shows up for status and the primary action.
@@ -82,3 +87,27 @@ Use these as the quality bar, not as templates. Borrow the *principle*. Never co
 | Marketing and company sites | Apple + Foundable |
 | Product landing for a SaaS | Foundable + Vercel |
 | Success, onboarding and empty states | Jiggicons motion principles |
+
+## Material 3 (Google)
+- **Density as a scale:** each step changes component height by 4dp; tables and lists may go dense, touch targets stay 48dp.
+- **State layers:** hover, focus and pressed are one overlay at set opacities on any surface, so every state matches.
+- **Avoid copying:** dynamic colour from wallpaper, large rounded FABs and Roboto in our UI.
+
+## Carbon (IBM)
+- **Data tables done fully:** row heights 24/32/40/48, header the same height as rows, toolbar and pagination at row height, batch-action bar on selection.
+- **Grid discipline:** a 2x grid and strict column alignment make dense data readable.
+- **Avoid copying:** IBM Plex, square corners everywhere and Carbon blue.
+
+## Fluent 2 (Microsoft)
+- **Enterprise calm:** neutral layers, one accent, strong focus rings, a command bar above content.
+- **Avoid copying:** Acrylic and Mica materials and Segoe.
+
+## Atlassian
+- **Management flows:** list to detail to inline edit; empty states say what the space is for and offer the first action.
+- **Avoid copying:** its blue, illustrations and lozenge colours.
+
+## Primer (GitHub)
+- **Dense, quiet lists:** the title leads, metadata is muted and small, one action per row, status as an icon plus a word.
+- **Data table guidance:** sortable heads, row actions in a menu, responsive stacking.
+- **Avoid copying:** the octicon set mixed with ours and GitHub green.
+

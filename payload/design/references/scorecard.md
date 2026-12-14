@@ -27,7 +27,13 @@ Check every animation against the principles table in `motion.md`. Pass = **0 vi
 - [ ] Same terms for the same things on every screen
 - [ ] Shared app or site shell used
 
-## 6. Sanity checks
+## 6. Layout, Tables, States (System mode)
+- [ ] Layout: page anatomy in `layout.md` order; a dashboard has one lead block; widths checked at 375, 1024, 1280, 1440
+- [ ] Tables: `tables.md` density, alignment, one line per cell, one visible row action, toolbar outside the card
+- [ ] States: every view in `states.md` designed (loading skeleton, empty, filtered empty, error, partial, no permission)
+- [ ] Heuristics: Nielsen's 10 and Gestalt in `laws.md` pass
+
+## 7. Sanity checks
 - [ ] Mode (Public / System) declared and respected
 - [ ] Lucide outline icons only, stroke 1.5
 - [ ] Tokens only; no hard-coded hex or rgb
@@ -41,7 +47,7 @@ Check every animation against the principles table in `motion.md`. Pass = **0 vi
 
 ## Output format
 ```
-Mode: System | Hierarchy: 8.5/10 (focal 2, size 2, weight 2, spacing 1.5, color 1) | Never-list: 0 | Laws failed: none | Motion: pass | Consistency: pass
+Mode: System | Hierarchy: 8.5/10 (focal 2, size 2, weight 2, spacing 1.5, color 1) | Never-list: 0 | Laws failed: none | Motion: pass | Consistency: pass | Layout/Tables/States: pass
 Fixes applied: moved Export into ⋯ menu (Hick); tab switch made instant (frequent UI); invoice IDs middle-truncated
 ```
 For `audit`, list the failures as a prioritized fix list (highest user impact first) instead of "Fixes applied".

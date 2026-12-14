@@ -1,0 +1,51 @@
+# Tables — data tables in System mode
+
+The project's own design rules win where they set a value (row height, radius, gutters).
+Sources: Carbon data table (row heights 24/32/40/48, header matches body), Material 3
+density (4dp steps), GitHub Primer data table. One table component for the whole product.
+
+## Density
+- Row heights on Carbon's scale: 24, 32, 40, 48px. Admin and work tables default to
+  40px; 48px only when a row must hold two lines. The header row is the same height as the
+  body rows. Touch (`pointer: coarse`) raises interactive rows to 44px.
+- Offer density (compact, default, comfortable) as a user setting when people live in the
+  table all day. Remember the choice.
+- One cell gutter (12–16px) on every head and body cell, so columns align.
+
+## Cells
+- One line per cell. A second fact goes in its own column, a hidden column, or the detail
+  page. Long text truncates with an ellipsis and a tooltip; IDs truncate in the middle.
+- Text and status left-aligned. Numbers, money and dates right-aligned with
+  `tabular-nums`, and their heads right-aligned too.
+- The first (lead) column names the row and links to its detail. Weight 500, others 400.
+- Status is a word, with a dot if the project uses one. Never colour alone.
+- Empty cell: an em dash, muted. Never "null", "N/A" or blank.
+
+## Header and toolbar
+- Sticky header. Sentence-case labels, 12–13px, muted. Sortable heads show the sort
+  direction with `aria-sort`; one sort at a time unless the user asks for more.
+- Toolbar above the table, outside its card: search (Enter searches), filters, then
+  column and density settings. A filter shows its active value and a clear control.
+- The count of results sits in the toolbar or the pager ("Showing 1–25 of 312").
+
+## Row actions
+- At most one visible action per row (usually View or the next step), then a "…" menu.
+  The menu lists the next step first, destructive items last after a separator, each
+  confirmed. A disabled item says why.
+- Row selection: a checkbox column, select-all in the head (current page), and the bulk bar
+  from `layout.md`.
+
+## Paging and scale
+- Pagination for work tables (users return to a place); "load more" or infinite scroll for
+  feeds. Page sizes 25, 50, 100. Keep filters and page in the URL.
+- Virtualise past about 500 rendered rows.
+
+## Small screens
+- No sideways scroll on desktop when a column can be hidden; hide by priority from the real
+  widths.
+- Under 640px rows stack: label over value, the lead first, the "…" pinned top-right.
+
+## States
+Loading shows skeleton rows of the real height; empty and filtered-empty differ ("No lots
+yet" with the create action, versus "No lots match these filters" with "Clear filters").
+See `states.md`.

@@ -19,6 +19,17 @@ Any hit is a defect. Fix it before handoff.
 - Dark mode made by inverting colors; pure black backgrounds; pure white body text
 - Decorative 3D blobs, abstract stock illustrations, fake dashboard screenshots
 
+## AI tells (2026)
+- Inter on white with indigo-500 as the accent, untouched: the default every generator ships. Change the defaults first (accent, radius, type scale) or use the project's.
+- Three equal cards in a row as the answer to every section
+- A thick coloured left border on a rounded card or callout
+- Dashboard tiles of equal weight: nothing leads, so nothing reads
+- Tailwind's default type scale used end to end (12/14/16/18/24/30/36/48/60/72) instead of a set ramp
+- Sparkles, rockets or emoji as section icons
+- Fake metrics: invented counts, ratings, "trusted by 10,000 teams", watcher numbers with no data behind them
+- Generic copy that fits any product ("Manage everything in one place")
+- Admin exception: in System UI, plain and consistent beats distinctive. Do not add flair to escape a tell; remove the tell.
+
 ## Typography
 - Weights 700+; bold body text; all-caps paragraphs
 - More than 2 font families (+1 mono)

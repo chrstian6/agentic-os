@@ -56,3 +56,24 @@ Each law has checks. A failed check is a defect, not a matter of taste.
 - Design the success moment: success check + short confirmation + the next sensible action.
 - Make errors humane: say what happened and how to fix it, and keep the user's input.
 - The end of a flow lands somewhere useful (the created item, not a blank list).
+
+## Nielsen's 10 usability heuristics — the audit pass
+Mark each ✓ or name the failing screen.
+1. Visibility of system status: every action shows progress or a result within 400ms.
+2. Match with the real world: the user's words, not database or internal names.
+3. User control and freedom: Cancel, Undo or Back on every flow; Esc closes overlays.
+4. Consistency and standards: one term, one component, one placement per thing.
+5. Error prevention: confirm destructive actions; disable what cannot work, with the reason.
+6. Recognition over recall: show options and recent items; do not make users remember IDs.
+7. Flexibility and efficiency: shortcuts and ⌘K for frequent users, without hiding the path.
+8. Aesthetic and minimalist design: nothing on screen that does not serve the task.
+9. Help users recover from errors: plain words, the cause, the fix; keep their input.
+10. Help and documentation: help sits beside the task, not on a separate page.
+
+## Gestalt — how the eye groups
+- **Proximity:** related items sit closer than unrelated ones; space groups before lines do.
+- **Similarity:** things that act the same look the same (every link, every status, every
+  row action); things that differ look different.
+- **Common region:** a shared fill or hairline groups items; use one region per group, never
+  a region inside a region.
+- **Alignment and continuity:** edges line up on one grid, so columns read as columns.

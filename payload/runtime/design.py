@@ -21,6 +21,9 @@ PARTS = {
     "never": ("references/never.md", "the never list"),
     "tokens": ("references/tokens.css", "OKLCH light/dark tokens, type scale, radius, timings"),
     "examples": ("references/examples.md", "Vercel, Apple, Foundable, Jiggicons, Notion, shadcn"),
+    "layout": ("references/layout.md", "page anatomy, dashboards, list-detail-edit management pages"),
+    "tables": ("references/tables.md", "data tables: density, alignment, toolbar, row actions, paging"),
+    "states": ("references/states.md", "loading, empty, error, partial, no-permission and control states"),
     "hig": ("references/hig.md", "Apple HIG measured in the browser: density, rail, lead block, themes; clickable mocks"),
     "scorecard": ("references/scorecard.md", "the gate: hierarchy, never list, laws, motion, consistency"),
 }
@@ -38,7 +41,7 @@ STACK = ["Next.js + TypeScript (Astro for static Public sites)", "Tailwind CSS v
          "shadcn/ui on Radix (variables mapped to tokens)", "Lucide outline, stroke 1.5 (Jiggicons outline optional for peak moments)",
          "Motion + CSS", "Sonner, cmdk, Vaul, TanStack Table, NumberFlow, next-themes",
          "Inter or Geist; Geist Mono for numbers and IDs"]
-GATE = "hierarchy >= 8/10, never-list 0, laws failed 0, motion violations 0, consistency pass"
+GATE = "hierarchy >= 8/10, never-list 0, laws failed 0, motion violations 0, consistency pass, layout/tables/states pass"
 
 
 def root():
@@ -83,6 +86,10 @@ def brief(task="", action="build"):
                  "Load Inter/Geist + Geist Mono; add the reduced-motion fallback; check contrast in both themes."]
     else:
         read = ["standard", "style", "typography", "laws", "hig", "never", "motion", "scorecard"]
+        if mode != "Public":
+            read[5:5] = ["layout", "tables", "states"]
+        else:
+            read[5:5] = ["states"]
         steps = ["1 Classify: state the mode per surface and name the references.",
                  "2 Stack: default stack unless the project has one; reuse existing components first.",
                  "3 Build: style, typography, laws, never list. Light and dark.",

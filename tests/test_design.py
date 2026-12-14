@@ -87,3 +87,31 @@ def test_builder_is_the_ui_ux_expert():
 def test_critic_and_reviewer_score_with_aos_design_audit():
     for name in ("aos-design-critic.md", "aos-reviewer.md"):
         assert "aos design audit" in _agent(name), name
+
+
+def test_layout_tables_and_states_parts_ship_and_are_read_for_system_work():
+    for part, needles in {
+        "layout": ("lead block", "summary", "side sheet", "bulk"),
+        "tables": ("40px", "tabular", "right", "sticky", "density", "stack"),
+        "states": ("skeleton", "empty", "error", "permission"),
+    }.items():
+        text = design.show(part).lower()
+        for n in needles:
+            assert n.lower() in text, (part, n)
+    read = [p["name"] for p in design.brief("build the admin dashboard table")["read"]]
+    assert {"layout", "tables", "states"} <= set(read)
+    pub = [p["name"] for p in design.brief("redesign the landing page hero")["read"]]
+    assert "tables" not in pub
+
+
+def test_heuristics_references_and_slop_tells_are_covered():
+    laws = design.show("laws")
+    assert "Nielsen" in laws and "Gestalt" in laws
+    ex = design.show("examples")
+    for name in ("Material 3", "Carbon", "Fluent 2", "Atlassian", "Primer"):
+        assert name in ex, name
+    never = design.show("never").lower()
+    for tell in ("indigo", "left border", "equal weight", "fake metrics"):
+        assert tell in never, tell
+    card = design.show("scorecard")
+    assert "Layout" in card and "Tables" in card and "States" in card
