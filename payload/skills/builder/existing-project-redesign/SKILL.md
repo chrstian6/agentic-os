@@ -1,7 +1,7 @@
 ---
 name: builder/existing-project-redesign
 description: Upgrade the visual quality of a live product without breaking it - audit first, tokenise, then migrate surface by surface.
-agents: [builder, design, design-critic, analyst]
+agents: [builder, design-critic, analyst]
 domains: [frontend, visual, design]
 triggers: [redesign, revamp, modernize, refresh, make it look better, existing site, improve the ui, facelift]
 dependencies: [builder/design-taste, builder/anti-ai-slop, builder/accessibility]

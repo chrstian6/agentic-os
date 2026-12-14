@@ -1,7 +1,7 @@
 ---
 name: shared/safe-tool-use
 description: How to use granted tools autonomously without tripping - or bypassing - the dangerous-action guards.
-agents: [orchestrator, analyst, researcher, builder, design, design-critic, tester, repairer, reviewer]
+agents: [orchestrator, analyst, researcher, builder, design-critic, tester, repairer, reviewer]
 domains: [safety, tooling]
 triggers: [command, shell, bash, delete, deploy, migrate, force, sudo, credentials]
 dependencies: []

@@ -35,12 +35,16 @@ def max_parallel():
 UI_DOMAINS = {"frontend", "visual", "ui"}
 
 
-def ui_only_build(skills, reg, always=()):
-    """True when the builder's routed skills are all frontend work: at least one UI skill and
-    none touching the backend. Such a build goes to aos-design; a mixed build stays with
-    aos-builder, which owns both halves."""
-    doms = [set(d.lower() for d in reg.get(n, {}).get("domains", [])) for n in skills if n not in always]
-    return any(d & UI_DOMAINS for d in doms) and not any("backend" in d for d in doms)
+def touches_ui(stages):
+    """True when the builder was routed a UI-only skill (frontend, visual, ui; not backend)."""
+    full = router.load_registry()
+    reg = full.get("skills", {})
+    always = set(router.always_for("builder", full))
+
+    def ui_only(name):
+        doms = set(d.lower() for d in reg.get(name, {}).get("domains", []))
+        return bool(doms & UI_DOMAINS) and "backend" not in doms and name not in always
+    return any(ui_only(k) for s in stages if s["agent"] == "builder" for k in s["skills"])
 
 
 def phases(stages, level):
@@ -53,14 +57,8 @@ def phases(stages, level):
     so it is never dispatched; the design critic only joins work that touches UI, and
     the researcher only when the task matched a research skill.
     """
-    full = router.load_registry()
-    reg = full.get("skills", {})
-    always = set(router.always_for("builder", full))
     by = {s["agent"]: s for s in stages}
-    def ui_only(name):
-        doms = set(d.lower() for d in reg.get(name, {}).get("domains", []))
-        return bool(doms & UI_DOMAINS) and "backend" not in doms and name not in always
-    ui = any(ui_only(k) for s in stages if s["agent"] in ("builder", "design") for k in s["skills"])
+    ui = touches_ui(stages)
     prep = []
     if level >= 4 and "analyst" in by:
         prep.append("analyst")
@@ -72,8 +70,7 @@ def phases(stages, level):
     out = []
     if prep:
         out.append({"name": "prepare", "agents": prep, "parallel": True})
-    out.append({"name": "build", "agents": ["design" if "design" in by else "builder"],
-                "parallel": fan_out(level)})
+    out.append({"name": "build", "agents": ["builder"], "parallel": fan_out(level)})
     if check:
         out.append({"name": "check", "agents": check, "parallel": True})
     if "repairer" in by:
@@ -123,19 +120,7 @@ def plan(task_text, file_count=0, agent_hint=None, policies=(), adapter_data=Non
         except Exception:
             adapter_data = {}
     stages = []
-    agents = list(c["agents"])
-    # High-risk work (money, auth, data) keeps the builder, who owns both halves. The probe
-    # scores every skill, not just the ones that fit the budget, so a backend skill the
-    # budget would drop still keeps the build with the builder.
-    if "builder" in agents and c["risk"]["level"] not in ("high", "critical"):
-        full = router.load_registry()
-        probe = router.route(task_text, agent="builder", budget=len(full.get("skills", {})),
-                             adapter=adapter_data, policies=policies)["loaded"]
-        if ui_only_build(probe, full.get("skills", {}), set(router.always_for("builder", full))):
-            agents[agents.index("builder")] = "design"
-            c["agents"] = agents
-            c["dispatch"] = [classify.dispatch_name(a) for a in agents]
-    for agent in agents:
+    for agent in c["agents"]:
         r = router.route(task_text, agent=agent, budget=c["skill_budget"],
                          adapter=adapter_data, policies=policies)
         m = models.route(c["difficulty"]["level"], c["risk"]["level"], agent)
@@ -158,6 +143,8 @@ def plan(task_text, file_count=0, agent_hint=None, policies=(), adapter_data=Non
         "mode": agent_mode(),
         "fan_out": fan_out(c["difficulty"]["level"]),
         "phases": phases(stages, c["difficulty"]["level"]),
+        # UI work runs the design standard first, the way every task gets this plan.
+        "design": touches_ui(stages),
         "max_parallel": max_parallel(),
         # Gate on the risk-floored depth, not raw difficulty: a level-1 task raised by risk still delegates.
         "delegate": delegate,

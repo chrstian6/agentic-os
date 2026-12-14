@@ -1,7 +1,7 @@
 ---
 name: shared/failure-recovery
 description: What to do when a stage fails - isolate, preserve state, decide between retry, strategy change, and escalation.
-agents: [orchestrator, builder, design, tester, repairer, reviewer]
+agents: [orchestrator, builder, tester, repairer, reviewer]
 domains: [process, reliability]
 triggers: [failed, failure, error, broken, stuck, retry, escalate]
 dependencies: [shared/evidence]

@@ -1,7 +1,7 @@
 ---
 name: builder/responsive-design
 description: Layouts that hold from 320px to ultrawide - fluid by default, breakpoints only where the design actually breaks.
-agents: [builder, design, design-critic]
+agents: [builder, design-critic]
 domains: [frontend, ui, visual]
 triggers: [responsive, mobile, breakpoint, viewport, layout, grid, flex, tablet, desktop]
 dependencies: []

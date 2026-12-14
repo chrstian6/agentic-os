@@ -1,7 +1,7 @@
 ---
 name: builder/anti-ai-slop
 description: Detect and remove the tells that mark generated UI and copy as generic, templated, or machine-written - a quality gate that functioning code can still fail.
-agents: [builder, design, design-critic, reviewer]
+agents: [builder, design-critic, reviewer]
 domains: [frontend, visual, design, quality]
 triggers: [generic, ai slop, templated, boring, looks like every, cookie cutter, bland, copy, placeholder]
 dependencies: []

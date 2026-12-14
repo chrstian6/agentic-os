@@ -1,7 +1,7 @@
 ---
 name: shared/context-minimization
 description: Pass the minimum sufficient context between agents - specification, relevant files, acceptance criteria, evidence - never whole transcripts.
-agents: [orchestrator, analyst, researcher, builder, design, design-critic, tester, repairer, reviewer]
+agents: [orchestrator, analyst, researcher, builder, design-critic, tester, repairer, reviewer]
 domains: [process, efficiency]
 triggers: [context, handoff, delegate, summarize, pass along]
 dependencies: []

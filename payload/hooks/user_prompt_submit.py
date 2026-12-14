@@ -273,10 +273,13 @@ def build_context(root, prompt, session_id=None, reserve=0):
         lines.append("Do not delegate: %s" % plan["direct_execution_reason"])
     if plan["delegate"] or plan.get("fan_out"):
         for s in plan["stages"]:
-            if s["agent"] in ("builder", "design", "repairer", "tester"):
+            if s["agent"] in ("builder", "repairer", "tester"):
                 lines.append('Brief header: run .claude/agentic-os/bin/aos brief "<your MISSION>" '
                              '--agent %s and paste its output at the top of the dispatch prompt.'
                              % s["agent"])
+    if plan.get("design"):
+        lines.append('UI work: run .claude/agentic-os/bin/aos design "<the task>" first, read every '
+                     'part it lists under read, and end with its scorecard line.')
     if plan["test_first"]:
         lines.append("Test-first: write the failing test and watch it fail before implementing.")
     if progress:

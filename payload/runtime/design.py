@@ -21,6 +21,7 @@ PARTS = {
     "never": ("references/never.md", "the never list"),
     "tokens": ("references/tokens.css", "OKLCH light/dark tokens, type scale, radius, timings"),
     "examples": ("references/examples.md", "Vercel, Apple, Foundable, Jiggicons, Notion, shadcn"),
+    "hig": ("references/hig.md", "Apple HIG measured in the browser: density, rail, lead block, themes; clickable mocks"),
     "scorecard": ("references/scorecard.md", "the gate: hierarchy, never list, laws, motion, consistency"),
 }
 
@@ -81,7 +82,7 @@ def brief(task="", action="build"):
                  "Map shadcn variables to the tokens; set up next-themes (class, default system).",
                  "Load Inter/Geist + Geist Mono; add the reduced-motion fallback; check contrast in both themes."]
     else:
-        read = ["standard", "style", "typography", "laws", "never", "motion", "scorecard"]
+        read = ["standard", "style", "typography", "laws", "hig", "never", "motion", "scorecard"]
         steps = ["1 Classify: state the mode per surface and name the references.",
                  "2 Stack: default stack unless the project has one; reuse existing components first.",
                  "3 Build: style, typography, laws, never list. Light and dark.",

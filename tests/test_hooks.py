@@ -392,3 +392,10 @@ def test_global_install_stands_down_when_the_project_has_its_own():
         assert "[Agentic OS]" in chosen.stdout
     finally:
         rm(proj)
+
+
+def test_ui_prompt_is_told_to_run_aos_design():
+    c = ctx("redesign the admin dashboard table and the management pages")
+    assert 'aos design "' in c, c[:600]
+    b = ctx("add a rate limited login endpoint that writes to the database")
+    assert "aos design" not in b

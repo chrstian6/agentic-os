@@ -37,3 +37,53 @@ def test_show_returns_text():
 def test_it_is_not_a_routed_skill():
     reg = registry.load(os.path.join(PAYLOAD, "skills", "registry.json"))
     assert not [n for n in reg.get("skills", {}) if "aos-design" in n]
+
+
+def test_hig_and_clickable_mocks_are_part_of_the_standard():
+    assert "hig" in design.PARTS
+    b = design.brief("build the admin dashboard")
+    assert "hig" in [p["name"] for p in b["read"]]
+    text = design.show("hig")
+    for needle in ("40px rows", "aria-current", "lead block", "inset grouped",
+                   "clickable", "known-broken link", "the project's value wins"):
+        assert needle in text, needle
+
+
+def test_the_design_agent_is_gone():
+    agents = os.listdir(os.path.join(PAYLOAD, "agents"))
+    assert "aos-design.md" not in agents and len([a for a in agents if a.startswith("aos-")]) == 9
+
+
+def _brief(mission):
+    import subprocess, sys
+    r = subprocess.run([sys.executable, os.path.join(PAYLOAD, "runtime", "cli.py"), "brief",
+                        mission, "--agent", "builder"], capture_output=True, text=True,
+                       env=dict(os.environ, AOS_HOME=PAYLOAD))
+    assert r.returncode == 0, r.stderr
+    return r.stdout
+
+
+def test_ui_builder_brief_carries_the_design_brief():
+    out = _brief("redesign the admin dashboard table and management pages")
+    assert out.startswith("MISSION: ")
+    assert 'aos design "redesign the admin dashboard table and management pages"' in out
+    assert "scorecard" in out and "Mode: System" in out
+    assert "aos design" not in _brief("add a rate limited login endpoint that writes to the database")
+
+
+def _agent(name):
+    with open(os.path.join(PAYLOAD, "agents", name), encoding="utf-8") as fh:
+        return fh.read()
+
+
+def test_builder_is_the_ui_ux_expert():
+    b = _agent("aos-builder.md")
+    ui = b.split("# UI and UX work", 1)[1].split("\n# ", 1)[0]
+    for needle in ("aos design", "375", "1280", "dark", "scorecard", "partial"):
+        assert needle in ui, needle
+    assert '"design_scorecard"' in b and '"not_seen_in_browser"' in b
+
+
+def test_critic_and_reviewer_score_with_aos_design_audit():
+    for name in ("aos-design-critic.md", "aos-reviewer.md"):
+        assert "aos design audit" in _agent(name), name

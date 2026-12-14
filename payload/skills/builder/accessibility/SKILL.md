@@ -1,7 +1,7 @@
 ---
 name: builder/accessibility
 description: Keyboard, screen reader, contrast, and focus - the accessibility floor that no design decision may override.
-agents: [builder, design, design-critic, tester, reviewer]
+agents: [builder, design-critic, tester, reviewer]
 domains: [frontend, ui, accessibility]
 triggers: [accessib, a11y, aria, keyboard, screen reader, focus, contrast, wcag, alt text]
 dependencies: []

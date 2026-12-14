@@ -293,6 +293,12 @@ def main(argv=None):
         print("MISSION: %s" % a.mission)
         for name in loaded:
             print("aos skills show %s" % name)
+        if agent == "builder" and workflow.touches_ui([{"agent": "builder", "skills": loaded}]):
+            d = design.brief(a.mission)
+            print('DESIGN: UI work. Run aos design "%s" first, read every part under read, '
+                  "follow its steps, and end with the scorecard line." % a.mission)
+            print("DESIGN: Mode: %s · refs: %s · gate: %s"
+                  % (d["mode"], ", ".join(d["references"]), d["gate"]))
         return 0
     if a.cmd == "plan":
         return out(workflow.plan(a.task, a.files, policies=_policies(), adapter_data=_adapter()))
