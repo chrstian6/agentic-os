@@ -135,6 +135,7 @@
     "builder/accessibility": {
       "agents": [
         "builder",
+        "design",
         "design-critic",
         "tester",
         "reviewer"
@@ -170,6 +171,7 @@
     "builder/anti-ai-slop": {
       "agents": [
         "builder",
+        "design",
         "design-critic",
         "reviewer"
       ],
@@ -245,6 +247,7 @@
     "builder/component-architecture": {
       "agents": [
         "builder",
+        "design",
         "design-critic",
         "reviewer"
       ],
@@ -276,6 +279,7 @@
     "builder/design-taste": {
       "agents": [
         "builder",
+        "design",
         "design-critic"
       ],
       "conflicts": [],
@@ -316,6 +320,7 @@
     "builder/existing-project-redesign": {
       "agents": [
         "builder",
+        "design",
         "design-critic",
         "analyst"
       ],
@@ -353,6 +358,7 @@
     "builder/frontend-engineering": {
       "agents": [
         "builder",
+        "design",
         "design-critic",
         "reviewer"
       ],
@@ -392,6 +398,7 @@
     "builder/frontend-testing": {
       "agents": [
         "builder",
+        "design",
         "tester"
       ],
       "conflicts": [],
@@ -472,11 +479,12 @@
       "version": "1.0.0",
       "weak_context": [],
       "weak_triggers": [],
-      "words": 1135
+      "words": 1210
     },
     "builder/hallmark": {
       "agents": [
         "builder",
+        "design",
         "design-critic"
       ],
       "conflicts": [],
@@ -517,6 +525,7 @@
     "builder/hig-taste": {
       "agents": [
         "builder",
+        "design",
         "design-critic",
         "reviewer"
       ],
@@ -591,6 +600,7 @@
     "builder/interaction-design": {
       "agents": [
         "builder",
+        "design",
         "design-critic"
       ],
       "conflicts": [],
@@ -636,6 +646,7 @@
     "builder/motion": {
       "agents": [
         "builder",
+        "design",
         "design-critic"
       ],
       "conflicts": [],
@@ -672,6 +683,7 @@
     "builder/motion-graphics-library": {
       "agents": [
         "builder",
+        "design",
         "design-critic"
       ],
       "conflicts": [],
@@ -744,6 +756,7 @@
     "builder/product-svg-artist": {
       "agents": [
         "builder",
+        "design",
         "design-critic"
       ],
       "conflicts": [],
@@ -782,6 +795,7 @@
     "builder/remotion-product-demo": {
       "agents": [
         "builder",
+        "design",
         "design-critic"
       ],
       "conflicts": [],
@@ -822,6 +836,7 @@
     "builder/responsive-design": {
       "agents": [
         "builder",
+        "design",
         "design-critic"
       ],
       "conflicts": [],
@@ -1607,6 +1622,7 @@
         "analyst",
         "researcher",
         "builder",
+        "design",
         "design-critic",
         "tester",
         "repairer",
@@ -1693,6 +1709,7 @@
         "analyst",
         "researcher",
         "builder",
+        "design",
         "design-critic",
         "tester",
         "repairer",
@@ -1725,6 +1742,7 @@
       "agents": [
         "orchestrator",
         "builder",
+        "design",
         "repairer"
       ],
       "conflicts": [],
@@ -1764,6 +1782,7 @@
         "analyst",
         "researcher",
         "builder",
+        "design",
         "design-critic",
         "tester",
         "repairer",
@@ -1796,6 +1815,7 @@
       "agents": [
         "orchestrator",
         "builder",
+        "design",
         "tester",
         "repairer",
         "reviewer"
@@ -1958,6 +1978,7 @@
         "analyst",
         "researcher",
         "builder",
+        "design",
         "design-critic",
         "tester",
         "repairer",
@@ -1996,6 +2017,7 @@
         "analyst",
         "researcher",
         "builder",
+        "design",
         "design-critic",
         "tester",
         "repairer",
@@ -2063,6 +2085,7 @@
         "analyst",
         "researcher",
         "builder",
+        "design",
         "design-critic",
         "tester",
         "repairer",
@@ -2097,6 +2120,7 @@
     "shared/verification": {
       "agents": [
         "builder",
+        "design",
         "tester",
         "repairer",
         "reviewer",

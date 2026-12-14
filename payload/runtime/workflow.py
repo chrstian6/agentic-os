@@ -35,6 +35,14 @@ def max_parallel():
 UI_DOMAINS = {"frontend", "visual", "ui"}
 
 
+def ui_only_build(skills, reg, always=()):
+    """True when the builder's routed skills are all frontend work: at least one UI skill and
+    none touching the backend. Such a build goes to aos-design; a mixed build stays with
+    aos-builder, which owns both halves."""
+    doms = [set(d.lower() for d in reg.get(n, {}).get("domains", [])) for n in skills if n not in always]
+    return any(d & UI_DOMAINS for d in doms) and not any("backend" in d for d in doms)
+
+
 def phases(stages, level):
     """Group role stages into rounds, so a multi-agent run is 2-3 waits, not 5-8.
 
@@ -52,7 +60,7 @@ def phases(stages, level):
     def ui_only(name):
         doms = set(d.lower() for d in reg.get(name, {}).get("domains", []))
         return bool(doms & UI_DOMAINS) and "backend" not in doms and name not in always
-    ui = any(ui_only(k) for s in stages if s["agent"] == "builder" for k in s["skills"])
+    ui = any(ui_only(k) for s in stages if s["agent"] in ("builder", "design") for k in s["skills"])
     prep = []
     if level >= 4 and "analyst" in by:
         prep.append("analyst")
@@ -64,7 +72,8 @@ def phases(stages, level):
     out = []
     if prep:
         out.append({"name": "prepare", "agents": prep, "parallel": True})
-    out.append({"name": "build", "agents": ["builder"], "parallel": fan_out(level)})
+    out.append({"name": "build", "agents": ["design" if "design" in by else "builder"],
+                "parallel": fan_out(level)})
     if check:
         out.append({"name": "check", "agents": check, "parallel": True})
     if "repairer" in by:
@@ -114,7 +123,14 @@ def plan(task_text, file_count=0, agent_hint=None, policies=(), adapter_data=Non
         except Exception:
             adapter_data = {}
     stages = []
-    for agent in c["agents"]:
+    agents = list(c["agents"])
+    if "builder" in agents:
+        full = router.load_registry()
+        probe = router.route(task_text, agent="builder", budget=c["skill_budget"],
+                             adapter=adapter_data, policies=policies)["loaded"]
+        if ui_only_build(probe, full.get("skills", {}), set(router.always_for("builder", full))):
+            agents[agents.index("builder")] = "design"
+    for agent in agents:
         r = router.route(task_text, agent=agent, budget=c["skill_budget"],
                          adapter=adapter_data, policies=policies)
         m = models.route(c["difficulty"]["level"], c["risk"]["level"], agent)

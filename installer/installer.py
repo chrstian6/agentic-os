@@ -19,7 +19,7 @@ import uuid
 SCHEMA = {"installation": 1, "configuration": 1, "queue": 1, "skill": 1, "learning": 1}
 BEGIN = "<!-- AGENTIC-OS:BEGIN -->"
 END = "<!-- AGENTIC-OS:END -->"
-PAYLOAD_DIRS = ["runtime", "config", "skills", "hooks", "bin", "evals"]
+PAYLOAD_DIRS = ["runtime", "config", "skills", "hooks", "bin", "evals", "design"]
 PAYLOAD_FILES = ["VERSION", "CLAUDE.block.md"]
 HOOK_MARKER = ".claude/agentic-os/hooks"
 
@@ -587,7 +587,9 @@ class Install(object):
                 "preserved across update: %s" % [os.path.basename(r) for r in cfg_edits])
         agents = [f for f in os.listdir(os.path.join(self.claude, "agents"))
                   if f.startswith("aos-")] if os.path.isdir(os.path.join(self.claude, "agents")) else []
-        chk("agents installed", len(agents) == 9, "%d found" % len(agents))
+        # The manifest lists the agents this version ships, so the check follows the release.
+        expected = len([r for r in m["files"] if "/agents/aos-" in r]) or 1
+        chk("agents installed", len(agents) >= expected, "%d found, %d shipped" % (len(agents), expected))
 
         sys.path.insert(0, self.root)
         os.environ["AOS_HOME"] = self.root

@@ -1,7 +1,7 @@
 ---
 name: shared/artifact-handoff
 description: The structured result contract every agent returns, and how the next agent consumes it.
-agents: [orchestrator, analyst, researcher, builder, design-critic, tester, repairer, reviewer]
+agents: [orchestrator, analyst, researcher, builder, design, design-critic, tester, repairer, reviewer]
 domains: [process, contracts]
 triggers: [artifact, handoff, result, output contract, report]
 dependencies: [shared/context-minimization]

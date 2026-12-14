@@ -1,7 +1,7 @@
 ---
 name: builder/interaction-design
 description: State, feedback, and affordance - making an interface respond so users always know what happened and what they can do next.
-agents: [builder, design-critic]
+agents: [builder, design, design-critic]
 domains: [frontend, ui, design]
 triggers: [interaction, hover, click, feedback, state, loading, error state, empty state, form, undo, toast, drag, draggable, resize, resizable, gesture, swipe, drop, pointer]
 dependencies: [builder/accessibility]
