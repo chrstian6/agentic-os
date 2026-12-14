@@ -87,3 +87,14 @@ def test_review_fixes_hold():
     assert '"use server"' in body and "`blocked`" in body
     assert "builder" in body.split('"next_action"', 1)[1].split("\n", 1)[0]
     assert '"design|builder"' in _read(os.path.join(PAYLOAD, "agents", "aos-design-critic.md"))
+
+
+def test_hig_is_applied_and_mocks_are_clickable():
+    body = _read(AGENT)
+    hig = body.split("## Apple HIG, applied", 1)[1].split("\n# ", 1)[0]
+    for needle in ("40px rows", "aria-current", "lead block", "inset grouped", "reduced motion",
+                   "Dark", "the project's value wins"):
+        assert needle in hig, needle
+    mocks = body.split("## Mocks the owner can test", 1)[1].split("\n# ", 1)[0]
+    assert "clickable" in mocks and "known-broken link" in mocks
+    assert body.index("## Mocks the owner can test") < body.index("# Boundaries")
