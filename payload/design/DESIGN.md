@@ -26,7 +26,7 @@ Backend, data, CLI or infra work with nothing a user sees. Motion-video work (us
 
 - Styling one page differently from the rest of the portal.
 - Bold weights and color doing the hierarchy instead of size and opacity.
-- Changing the primary or semantic palette per project.
+- Changing the primary or semantic palette per page or section.
 - Animating everything, including tabs, row selection and ⌘K results.
 - Borders, fill and shadow stacked on the same card.
 - Redundant copy: label, placeholder and helper text saying the same thing.
