@@ -9,7 +9,7 @@ if __package__ in (None, ""):  # allow `python3 runtime/cli.py`
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     __package__ = "runtime"
 
-from . import (adapter, advisories, artifacts, classify, evals, guards, learning, memlint,  # noqa: E402
+from . import (adapter, advisories, artifacts, classify, design, evals, guards, learning, memlint,  # noqa: E402
                metrics, models, paths, queue, registry, router, scan, util, vault, workflow)
 
 
@@ -63,6 +63,11 @@ def main(argv=None):
     p = sub.add_parser("plan", help="full execution plan for a task")
     p.add_argument("task")
     p.add_argument("--files", type=int, default=0)
+
+    p = sub.add_parser("design", help="the owner's anti-slop UI standard: brief for a UI task, "
+                                       "`audit <path>`, `tokens`, or `--show <part>`")
+    p.add_argument("words", nargs="*", help='"<task>" | audit "<path>" | tokens')
+    p.add_argument("--show", metavar="PART", help="print one part of the standard as text")
 
     p = sub.add_parser("guard", help="evaluate a shell command against the guards")
     p.add_argument("command")
@@ -291,6 +296,19 @@ def main(argv=None):
         return 0
     if a.cmd == "plan":
         return out(workflow.plan(a.task, a.files, policies=_policies(), adapter_data=_adapter()))
+    if a.cmd == "design":
+        if a.show:
+            try:
+                print(design.show(a.show))
+            except (KeyError, IOError, OSError) as e:
+                print("aos design: %s" % e, file=sys.stderr)
+                return 1
+            return 0
+        words = list(a.words)
+        action = "build"
+        if words and words[0] in ("audit", "tokens", "build"):
+            action = words.pop(0)
+        return out(design.brief(" ".join(words), action=action))
     if a.cmd == "guard":
         res = guards.check(a.command)
         out(res)
