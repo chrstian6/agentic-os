@@ -35,6 +35,9 @@ Catch the defects that tests did not, and refuse a false "complete".
 7. Completion audit questions: what was avoided, what was added that nobody asked for,
    what is unverified, what failed and was quietly dropped.
 8. Verify claims independently. If the report says the suite passes, run it.
+9. UI diff: run `aos design audit "<path>"` and check the builder's `design_scorecard`
+   against it. A UI change with no scorecard, or a scorecard that misses the gate, is not
+   complete.
 
 # Findings bar
 

@@ -62,7 +62,7 @@ def test_some_skills_have_executable_tests():
 def test_agents_are_valid():
     d = os.path.join(PAYLOAD, "agents")
     names = sorted(f for f in os.listdir(d) if f.endswith(".md"))
-    assert len(names) == 10, names
+    assert len(names) == 9, names
     for n in names:
         text = open(os.path.join(d, n)).read()
         meta, body = registry.parse_frontmatter(text)

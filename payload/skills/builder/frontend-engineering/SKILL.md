@@ -1,7 +1,7 @@
 ---
 name: builder/frontend-engineering
 description: Build UI code that fits the project's framework and conventions - state, data flow, rendering, and the boring correctness that UI code usually skips.
-agents: [builder, design, design-critic, reviewer]
+agents: [builder, design-critic, reviewer]
 domains: [frontend, ui]
 triggers: [component, react, vue, svelte, next.js, css, ui, page, frontend, jsx, tailwind, dom]
 dependencies: [shared/evidence, builder/component-architecture]

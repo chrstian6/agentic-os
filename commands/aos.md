@@ -1,6 +1,6 @@
 ---
 description: Run the Agentic OS CLI, for example /agentic-os:aos plan "fix the login redirect"
-argument-hint: plan|classify|route|claims|queue|audit|skills ... [args]
+argument-hint: plan|design|classify|route|claims|queue|audit|skills ... [args]
 allowed-tools: ["Bash(${CLAUDE_PLUGIN_ROOT}/bin/aos:*)"]
 ---
 
@@ -14,3 +14,7 @@ Example: `route 'fix the user'\''s login' --agent builder`. Run nothing else.
 
 For `plan` or `classify`, summarise the level, risk, workflow, agents and skills. Act on the
 plan only if the user also asked for the task to be done.
+
+For `design`, summarise the mode, references, the parts to read and the gate. Before building
+or auditing UI, Read every file listed under `read`, follow `DESIGN.md`, and end with the
+scorecard line. `design audit` changes no file.

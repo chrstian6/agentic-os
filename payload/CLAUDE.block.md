@@ -48,6 +48,7 @@ risk delegates and its first direct edit is intercepted. Brief builders with
 
 ```
 aos plan "<task>"                 full plan: classification, agents, models, skills
+aos design "<task>"               UI standard brief: mode, parts to read, steps, gate (audit, tokens)
 aos classify "<task>"             difficulty + risk only
 aos route "<task>" --agent X      the skills that should be loaded
 aos guard '<shell command>'       what the guards would do with it
@@ -63,7 +64,7 @@ aos doctor | aos status           installation health (via bin/agentic-os)
 
 ## Agents
 
-`aos-orchestrator`, `aos-analyst`, `aos-researcher`, `aos-builder`, `aos-design`, `aos-design-critic`,
+`aos-orchestrator`, `aos-analyst`, `aos-researcher`, `aos-builder`, `aos-design-critic`,
 `aos-tester`, `aos-repairer`, `aos-reviewer`, `aos-router`. Delegate with the Task tool
 using these names. One clear objective, acceptance criteria, and the routed skills per
 delegation — artifacts, not transcripts.

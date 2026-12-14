@@ -1,7 +1,7 @@
 ---
 name: builder/motion
 description: Purposeful animation - duration, easing, orchestration, and performance - with reduced-motion support built in.
-agents: [builder, design, design-critic]
+agents: [builder, design-critic]
 domains: [frontend, ui, visual]
 triggers: [animation, motion, transition, animate, easing, spring, scroll effect, parallax, gsap, framer]
 dependencies: [builder/performance]

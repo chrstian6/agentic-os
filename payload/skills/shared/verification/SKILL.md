@@ -1,7 +1,7 @@
 ---
 name: shared/verification
 description: Turn "I think it works" into a reproducible check that would fail if it did not.
-agents: [builder, design, tester, repairer, reviewer, orchestrator]
+agents: [builder, tester, repairer, reviewer, orchestrator]
 domains: [quality, verification, testing]
 triggers: [verify, verification, validate, check, confirm, does it work]
 dependencies: [shared/evidence]

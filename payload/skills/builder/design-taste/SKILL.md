@@ -1,7 +1,7 @@
 ---
 name: builder/design-taste
 description: The product-design quality standard - editorial hierarchy, intentional whitespace, a restrained visual system, coherent type and iconography, and a specific product personality.
-agents: [builder, design, design-critic]
+agents: [builder, design-critic]
 domains: [frontend, visual, design]
 triggers: [design, ui, landing page, redesign, look, visual, styling, beautiful, taste, brand, layout, hero]
 dependencies: [builder/anti-ai-slop, builder/accessibility, builder/responsive-design]

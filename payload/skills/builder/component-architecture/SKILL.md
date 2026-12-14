@@ -1,7 +1,7 @@
 ---
 name: builder/component-architecture
 description: Decide what becomes a component, where state lives, and what the prop contract is - without inventing abstractions nobody asked for.
-agents: [builder, design, design-critic, reviewer]
+agents: [builder, design-critic, reviewer]
 domains: [frontend, architecture]
 triggers: [component, props, reusable, abstraction, refactor component, design system, composition]
 dependencies: []

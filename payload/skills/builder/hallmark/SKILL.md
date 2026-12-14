@@ -1,7 +1,7 @@
 ---
 name: builder/hallmark
 description: Hallmark (nutlope/hallmark v2) - design new pages and websites that look made, not generated - fifty dealt themes, a hard Floor, sloplint browser checks and a fresh-eyes review. Never run it on an existing design unless the user names Hallmark (`/hallmark redesign <path>` or `/hallmark audit <path>`).
-agents: [builder, design, design-critic]
+agents: [builder, design-critic]
 domains: [frontend, visual, design, landing-page]
 triggers: [hallmark, usehallmark, sloplint, landing page, marketing page, new website, homepage, pricing page, design a page, build a page, hallmark redesign, hallmark audit]
 dependencies: [builder/anti-ai-slop, builder/accessibility]

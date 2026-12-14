@@ -1,7 +1,7 @@
 ---
 name: builder/product-svg-artist
 description: Draw a product's own icons, handwritten-style annotations, spot illustrations and logo marks as code-made SVG React components with draw-on animation, for videos and UIs.
-agents: [builder, design, design-critic]
+agents: [builder, design-critic]
 domains: [icons, illustration, video]
 triggers: [icon set, custom icons, svg icon, svg icons, hand-drawn, handwritten, illustration, spot illustration, logo mark, product mark, annotation, doodle]
 dependencies: [builder/design-taste]

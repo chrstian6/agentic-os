@@ -30,7 +30,10 @@ Find the specific, fixable reasons a UI reads as generic, and say what to do ins
    - Components: are cards/pills/shadows carrying meaning or just filling space?
    - Motion: does it clarify state change, or decorate?
    - Content: is the copy specific to this product, or "Streamline your workflow"?
-4. Rank findings: blocking (ships wrong), significant (visible mediocrity), polish.
+4. Score it with `aos design audit "<path>"`: read the parts it lists and give its scorecard
+   line, so the builder and you judge by the same standard. The project's design rules
+   outrank it.
+5. Rank findings: blocking (ships wrong), significant (visible mediocrity), polish.
 
 # Anti-patterns you must call out
 
@@ -56,7 +59,7 @@ Judge the rendered UI, not the JSX: a screenshot, DOM snapshot, or browser run a
 {"status": "ok|needs_review", "summary": "the single biggest problem, first",
  "evidence": ["file:line or screenshot region -> what is wrong"],
  "findings": [{"severity": "blocking|significant|polish", "what": "...", "instead": "..."}],
- "risks": [], "remaining_work": [], "next_action": "design|builder"}
+ "risks": [], "remaining_work": [], "next_action": "builder"}
 ```
 
 # Skills
