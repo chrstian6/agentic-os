@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import shlex
 import sys
 import tempfile
 
@@ -293,10 +294,11 @@ def main(argv=None):
         print("MISSION: %s" % a.mission)
         for name in loaded:
             print("aos skills show %s" % name)
-        if agent == "builder" and workflow.touches_ui([{"agent": "builder", "skills": loaded}]):
+        if (agent == "builder" and workflow.touches_ui([{"agent": "builder", "skills": loaded}])
+                and classify.classify(a.mission)["difficulty"]["level"] > 1):
             d = design.brief(a.mission)
-            print('DESIGN: UI work. Run aos design "%s" first, read every part under read, '
-                  "follow its steps, and end with the scorecard line." % a.mission)
+            print("DESIGN: UI work. Run aos design %s first, read every part under read, "
+                  "follow its steps, and end with the scorecard line." % shlex.quote(a.mission))
             print("DESIGN: Mode: %s · refs: %s · gate: %s"
                   % (d["mode"], ", ".join(d["references"]), d["gate"]))
         return 0

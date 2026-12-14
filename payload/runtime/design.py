@@ -75,7 +75,9 @@ def brief(task="", action="build"):
     mode, signals = classify(task)
     refs = REFS.get(mode, ["pick 1-2 from examples"]) + ["shadcn/ui (baseline)"]
     if action == "audit":
-        read = ["scorecard", "never", "laws", "motion"]
+        read = ["scorecard", "style", "laws", "hig", "never", "motion", "states"]
+        if mode != "Public":
+            read[4:4] = ["layout", "tables"]
         steps = ["Open the named screen or path; change nothing.",
                  "Score it with the scorecard: hierarchy, never list, laws, motion, consistency.",
                  "Report the scorecard line and a fix list, highest user impact first."]

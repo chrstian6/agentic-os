@@ -10,7 +10,7 @@ Each law has checks. A failed check is a defect, not a matter of taste.
 
 ## Hick's Law — more choices, slower decisions
 - One primary button per view (or per dialog).
-- At most 3 visible actions per row or toolbar; the rest go in a "More" (⋯) menu.
+- Visible action counts per region are in `layout.md` (header 1 primary, toolbar 3, row 1).
 - Progressive disclosure: advanced settings collapsed by default.
 - Selects with more than 7 options become searchable comboboxes.
 
@@ -18,23 +18,23 @@ Each law has checks. A failed check is a defect, not a matter of taste.
 - Hit targets ≥ 44×44px (≥ 32px in dense desktop tables, with padding to make up the hit area).
 - The primary action sits where the task ends (bottom-right of forms and dialogs, top-right of pages).
 - Dangerous and safe actions are never adjacent without spacing (≥ 16px).
-- Row actions are clickable across the whole row, not only on the text.
+- A row's hit area is the whole row when it opens a detail (`tables.md`); row controls keep their own targets.
 
 ## Von Restorff Effect — the different thing gets remembered
 - Exactly one emphasized element per region: the primary button, the key KPI, or the alert.
-- Emphasis uses one channel at a time: color OR size OR weight, not all three.
+- Emphasis uses at most 2 channels (for example fill and colour on the primary button, size and weight on the key figure).
 - Badges and colored text are reserved for status that matters.
 
 ## Doherty Threshold — respond in under 400ms
 - Visual feedback within 100ms of any input (press state).
-- Optimistic UI for create, update and toggle actions; roll back with a toast on failure.
-- Skeletons instead of spinners for content; spinners only inside buttons.
+- Optimistic UI only for low-risk, reversible actions (toggles, inline edits); roll back with a toast on failure. Money and irreversible actions wait for the server.
+- Skeletons and spinners follow `states.md`.
 - Prefetch on hover/intent for navigation.
 
-## Miller's Law — chunk information
-- At most 7 nav items per group; group with section labels.
+## Chunking — group information (often called Miller's Law; the 7±2 limit is about memory, not menus)
+- Nav items grouped under section labels (`layout.md` sets the count).
 - Forms longer than 7 fields get sections or steps.
-- Long numbers are chunked: phone `0917 123 4567`, account `1234-5678`, currency with separators.
+- Long numbers are chunked in the user's locale format: phone, account `1234-5678`, currency with separators.
 - Tables show 5–7 key columns by default; the rest are toggleable.
 
 ## Tesler's Law — complexity has to live somewhere; put it in the system

@@ -84,10 +84,10 @@ design rules outrank the standard, and WCAG AA outranks both.
 
 1. Before code: list what the screen shows and does, marked primary, secondary or rare,
    from data the page already has. Name the lead block the eye hits first.
-2. Plan the layout at 375, 1024, 1280 and 1440 wide; reuse the project's components and
-   tokens before writing new ones.
-3. Build, then look at it in a browser at 375 and 1280 wide, in light and dark. Measure row
-   height, contrast and focus order; reading the code is not looking.
+2. Plan the layout at the widths in `layout.md` (375 to 1440); reuse the project's
+   components and tokens before writing new ones.
+3. Build, then look at it in a browser at 375 and 1280 wide at least, in light and dark.
+   Measure row height, contrast and focus order; reading the code is not looking.
 4. End with the `aos design` scorecard line in `design_scorecard`. Fix and re-score until it
    passes the gate. Not seen in a browser: status `partial`, and say what to look at first
    in `not_seen_in_browser`.

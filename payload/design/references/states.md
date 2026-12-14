@@ -4,9 +4,10 @@ A screen is not done when the happy path looks right. Each async view and each c
 designs these states before handoff, in light and dark.
 
 ## View states
-- **Loading.** Under about 1 second show nothing new (no flash). Past that, a skeleton of
-  the real layout: same blocks, same row heights, so nothing shifts when data lands.
-  A spinner only inside a button or for an action with no layout. Never a full-page spinner.
+- **Loading.** The control answers within 100ms (pressed or busy state). Content that takes
+  longer than about 400ms shows a skeleton of the real layout: same blocks, same row
+  heights, so nothing shifts when data lands. A spinner only inside the busy button.
+  Never a full-page spinner.
 - **Empty (first use).** Say what will appear here and give the one action that creates it.
   No illustration that takes more room than the action.
 - **Empty (filtered).** Say nothing matches, name the active filters, offer "Clear filters".
@@ -17,6 +18,8 @@ designs these states before handoff, in light and dark.
 - **No permission.** Hide what the user can never do. Show a disabled control with the
   reason only when the user could gain access.
 - **Success.** Confirm in a toast or inline, then land on the result (the created item).
+- **Undo over confirm.** A reversible delete or archive acts at once and offers Undo in the
+  toast. An irreversible one asks first, naming the object and the count.
 
 ## Control states
 Rest, hover (pointer only), focus-visible, pressed, disabled (with the reason nearby),

@@ -144,7 +144,8 @@ def plan(task_text, file_count=0, agent_hint=None, policies=(), adapter_data=Non
         "fan_out": fan_out(c["difficulty"]["level"]),
         "phases": phases(stages, c["difficulty"]["level"]),
         # UI work runs the design standard first, the way every task gets this plan.
-        "design": touches_ui(stages),
+        # A level-1 copy edit on a page does not need the whole standard.
+        "design": c["difficulty"]["level"] > 1 and touches_ui(stages),
         "max_parallel": max_parallel(),
         # Gate on the risk-floored depth, not raw difficulty: a level-1 task raised by risk still delegates.
         "delegate": delegate,

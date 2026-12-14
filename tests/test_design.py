@@ -44,9 +44,11 @@ def test_hig_and_clickable_mocks_are_part_of_the_standard():
     b = design.brief("build the admin dashboard")
     assert "hig" in [p["name"] for p in b["read"]]
     text = design.show("hig")
-    for needle in ("40px rows", "aria-current", "lead block", "inset grouped",
-                   "clickable", "known-broken link", "the project's value wins"):
+    for needle in ("tables.md", "aria-current", "lead block", "inset grouped",
+                   "clickable", "known-broken link"):
         assert needle in text, needle
+    assert "the more specific part wins" in design.show("standard")
+    assert "40px" in design.show("tables")
 
 
 def test_the_design_agent_is_gone():
@@ -66,7 +68,7 @@ def _brief(mission):
 def test_ui_builder_brief_carries_the_design_brief():
     out = _brief("redesign the admin dashboard table and management pages")
     assert out.startswith("MISSION: ")
-    assert 'aos design "redesign the admin dashboard table and management pages"' in out
+    assert "aos design 'redesign the admin dashboard table and management pages'" in out
     assert "scorecard" in out and "Mode: System" in out
     assert "aos design" not in _brief("add a rate limited login endpoint that writes to the database")
 
@@ -115,3 +117,19 @@ def test_heuristics_references_and_slop_tells_are_covered():
         assert tell in never, tell
     card = design.show("scorecard")
     assert "Layout" in card and "Tables" in card and "States" in card
+
+
+def test_audit_reads_what_its_gate_scores():
+    read = [p["name"] for p in design.brief("app/(admin)/admin/dashboard", action="audit")["read"]]
+    assert {"scorecard", "layout", "tables", "states", "hig", "style"} <= set(read)
+
+
+def test_review_fixes_hold():
+    import glob
+    for f in glob.glob(os.path.join(PAYLOAD, "design", "**", "*.md"), recursive=True):
+        assert "/agentic-os:aos-design" not in open(f, encoding="utf-8").read(), f
+    assert "36px" not in design.show("hig")            # header height lives in tables.md only
+    assert "Layout/Tables/States" in design.show("standard")
+    assert "Lucide outline icons only" not in design.show("scorecard")
+    out = _brief('build the "users" table page')
+    assert "aos design 'build the \"users\" table page'" in out, out

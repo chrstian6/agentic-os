@@ -8,11 +8,10 @@
 - The same action looks and sits the same everywhere: primary top-right on pages, bottom-right in dialogs, destructive last.
 - Use the same term for the same thing on every screen (always "Customer", never "Client" on one page). Keep a short glossary in the project if one doesn't exist.
 - Shared shells: one app shell for System (sidebar + header), one site shell for Public (nav + footer).
-- `/agentic-os:aos-design audit` flags any page that drifts from the shared components or tokens.
+- `aos design audit "<path>"` flags any page that drifts from the shared components or tokens.
 
 **Surfaces: flat, fill first, HIG behavior**
-- Separate surfaces with fill steps (`--surface-1/2/3`), not borders.
-- 1px `--hairline` only on inputs, table rows, dividers and popovers.
+- A container is a fill step (`--surface-1/2/3`) OR a 1px `--hairline` border, never both. Tables, lists and form cards take the border; panels, figure tiles and charts take the fill. Inputs, table rows, dividers and popovers take hairlines.
 - Shadows only on floating layers (menus, popovers, dialogs, toasts, dragged items), using `--shadow-float`.
 - One separator per element: fill OR hairline OR shadow.
 - Radius from the token scale only: 4/6/8/12/16.
@@ -36,7 +35,7 @@
 Snippets are in `references/typography.md`.
 
 **Color (OKLCH)**
-- Primary (system blue) and semantic colors (success, warning, danger, info) are fixed tokens. Never restyle them per project.
+- Primary (the project's accent; system blue by default) and semantic colors (success, warning, danger, info) are fixed tokens. Never restyle them per project.
 - Color theory applies only to accent and category colors (tags, chart series, avatars). Hold L and C, rotate hue: analogous ±30°, split-complementary 180±30°, triadic 120°.
 - Contrast: body ≥ 4.5:1, large text and UI ≥ 3:1, in both themes.
 - No hard-coded hex or rgb. Tokens only.

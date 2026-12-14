@@ -20,11 +20,11 @@ Any hit is a defect. Fix it before handoff.
 - Decorative 3D blobs, abstract stock illustrations, fake dashboard screenshots
 
 ## AI tells (2026)
-- Inter on white with indigo-500 as the accent, untouched: the default every generator ships. Change the defaults first (accent, radius, type scale) or use the project's.
+- Generator defaults left untouched when the project has its own tokens: indigo-500 accent, default radius, default shadows. Use the project's tokens.
 - Three equal cards in a row as the answer to every section
 - A thick coloured left border on a rounded card or callout
 - Dashboard tiles of equal weight: nothing leads, so nothing reads
-- Tailwind's default type scale used end to end (12/14/16/18/24/30/36/48/60/72) instead of a set ramp
+- Sizes picked one by one from Tailwind's default scale (12/14/16/18/24/30/36/48/60/72) instead of the project's ramp. shadcn's `text-sm` and `text-xs` inside components are fine.
 - Sparkles, rockets or emoji as section icons
 - Fake metrics: invented counts, ratings, "trusted by 10,000 teams", watcher numbers with no data behind them
 - Generic copy that fits any product ("Manage everything in one place")
@@ -42,7 +42,7 @@ Any hit is a defect. Fix it before handoff.
 - Hyphenation on headings, buttons, labels or code
 
 ## Icons
-- Emoji as icons; mixed icon sets (Lucide + Jiggicons outline is the only allowed pair); filled and outline mixed; stroke other than 1.5
+- Emoji as icons; more than the project's one icon set (by default Lucide, with Jiggicons outline the only allowed pair); filled and outline mixed; a stroke that differs from the set's
 - Decorative icons on every heading
 - Icon-only buttons without a tooltip or `aria-label`
 
@@ -56,6 +56,7 @@ Any hit is a defect. Fix it before handoff.
 - Modals for tasks that need context (use a side sheet)
 - Horizontal scroll on desktop tables when columns could be hidden
 
+## Components
 - Mixing component kits (MUI, Chakra, DaisyUI, etc.) with shadcn/ui; editing a shadcn component per page instead of once in `components/ui`
 - Copying a reference's logo, mascot, brand colors or illustrations (borrow principles only)
 - Animated icons or icon sounds on frequent UI

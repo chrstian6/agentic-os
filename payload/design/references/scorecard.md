@@ -1,10 +1,10 @@
-# Scorecard — the gate before every handoff (and the output of `/agentic-os:aos-design audit`)
+# Scorecard — the gate before every handoff (and the output of `aos design audit "<path>"`)
 
 ## 1. Visual hierarchy (0–10; 2 points each)
 
 | Criterion | 0 | 1 | 2 |
 |---|---|---|---|
-| Single focal point | none | competing | clear within 3 seconds |
+| Single focal point | none | competing | one block is the largest or the only accent, and you can name it in one sentence |
 | Size contrast | flat | 2 steps | ≥ 3 steps, title ≥ 1.6× body |
 | Weight & opacity discipline | bold everywhere | mixed | ≤ 600, opacity ramp for secondary |
 | Spacing rhythm | random | mostly on grid | 8pt grid, related items closer |
@@ -35,7 +35,7 @@ Check every animation against the principles table in `motion.md`. Pass = **0 vi
 
 ## 7. Sanity checks
 - [ ] Mode (Public / System) declared and respected
-- [ ] Lucide outline icons only, stroke 1.5
+- [ ] The project's one icon set only (default Lucide outline, stroke 1.5)
 - [ ] Tokens only; no hard-coded hex or rgb
 - [ ] Hover (pointer only), press, focus and disabled states on every interactive element
 - [ ] Loading, empty, error and success states for every async view
