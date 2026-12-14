@@ -124,12 +124,17 @@ def plan(task_text, file_count=0, agent_hint=None, policies=(), adapter_data=Non
             adapter_data = {}
     stages = []
     agents = list(c["agents"])
-    if "builder" in agents:
+    # High-risk work (money, auth, data) keeps the builder, who owns both halves. The probe
+    # scores every skill, not just the ones that fit the budget, so a backend skill the
+    # budget would drop still keeps the build with the builder.
+    if "builder" in agents and c["risk"]["level"] not in ("high", "critical"):
         full = router.load_registry()
-        probe = router.route(task_text, agent="builder", budget=c["skill_budget"],
+        probe = router.route(task_text, agent="builder", budget=len(full.get("skills", {})),
                              adapter=adapter_data, policies=policies)["loaded"]
         if ui_only_build(probe, full.get("skills", {}), set(router.always_for("builder", full))):
             agents[agents.index("builder")] = "design"
+            c["agents"] = agents
+            c["dispatch"] = [classify.dispatch_name(a) for a in agents]
     for agent in agents:
         r = router.route(task_text, agent=agent, budget=c["skill_budget"],
                          adapter=adapter_data, policies=policies)

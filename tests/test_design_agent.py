@@ -8,6 +8,7 @@ from runtime import registry, router, workflow  # noqa: E402
 AGENT = os.path.join(PAYLOAD, "agents", "aos-design.md")
 UI_ONLY = ("build the orders page with status filters", "redesign the checkout form")
 NOT_UI = ("add an orders API endpoint and show it on the orders page",
+          "redesign the checkout form and charge the card with stripe",
           "fix the retry limit in the webhook worker", "add an index on orders.created_at")
 
 
@@ -58,6 +59,7 @@ def test_ui_only_builds_go_to_aos_design_on_opus():
         stage = [s for s in p["stages"] if s["agent"] == "design"]
         assert stage and not [s for s in p["stages"] if s["agent"] == "builder"], prompt
         assert stage[0]["dispatch"] == "aos-design" and stage[0]["model"] == "opus", stage[0]
+        assert "aos-builder" not in p["classification"]["dispatch"], p["classification"]["dispatch"]
         assert stage[0]["skills"], prompt
         build = [ph for ph in p["phases"] if ph["name"] == "build"][0]
         assert build["agents"] == ["design"] and build["dispatch"] == ["aos-design"], build
