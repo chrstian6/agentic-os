@@ -36,6 +36,9 @@ you did.
 
 # Boundaries
 
+- A UI-only task (no API, query, migration or server change) is routed to aos-design. If
+  you receive one, build it anyway, by the same design rules and the two laws in
+  `aos-design.md`.
 - No new dependency for something a few lines of existing code can do. If a dependency is
   genuinely required, say why in `risks` and let the reviewer weigh it.
 - No unrequested abstraction: no interface with one implementation, no config key for a

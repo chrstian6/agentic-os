@@ -57,7 +57,7 @@ cd /path/to/your-project
 
 This writes the following:
 - `.claude/agentic-os/`: runtime, skills, config, hooks and state
-- the nine `.claude/agents/aos-*.md` subagents and the entry skill
+- the ten `.claude/agents/aos-*.md` subagents and the entry skill
 - a marked block in the project's `CLAUDE.md`
 - the hooks, in `.claude/settings.json`
 
@@ -209,6 +209,7 @@ transcript.
 | `aos-analyst` | turns a vague request into a specification with acceptance criteria, affected files and explicit unknowns |
 | `aos-researcher` | unblocks unknowns (an unfamiliar library, API semantics, version differences) with sourced findings |
 | `aos-builder` | implements the change in the smallest correct diff, with the routed engineering skills loaded |
+| `aos-design` | designs and builds UI-only work on opus, by the project's design rules, Jakob's and Hick's laws and the anti-slop gate; a task that also touches the backend stays with `aos-builder` |
 | `aos-design-critic` | reviews UI for taste, hierarchy and specificity, and catches interfaces that look templated |
 | `aos-tester` | designs and runs the tests that would actually catch this change breaking |
 | `aos-repairer` | takes a failing test or regression to its root cause, with a limited number of retries |
@@ -295,6 +296,9 @@ global install.
 
 ```text
 aos plan "<task>"                 full plan: classification, agents, models, skills
+aos design "<task>"               the owner's UI standard: mode, references, parts to read, gate
+aos design audit "<path>" | tokens score a screen (no edits) | theme setup only
+aos design --show <part>          print a part: standard, style, typography, laws, motion, never, tokens, examples, scorecard
 aos classify "<task>"             difficulty, risk and workflow depth only
 aos route "<task>" --agent X      the skills that would be loaded
 aos guard '<shell command>'       what the guards would do with a command

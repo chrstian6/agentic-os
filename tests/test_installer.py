@@ -49,7 +49,7 @@ def test_fresh_install_creates_everything():
                     "adapter.json", "skills/registry.json", "state/queue.db"):
             assert os.path.exists(os.path.join(root, rel)), rel
         assert len([f for f in os.listdir(os.path.join(d, ".claude", "agents"))
-                    if f.startswith("aos-")]) == 9
+                    if f.startswith("aos-")]) == 10
         assert os.path.exists(os.path.join(d, ".claude", "skills", "agentic-os", "SKILL.md"))
         assert installer.BEGIN in open(os.path.join(d, ".claude", "CLAUDE.md")).read()
         assert not os.path.exists(os.path.join(d, "CLAUDE.md")), \
@@ -78,7 +78,7 @@ def test_install_is_idempotent():
                     if installer.HOOK_MARKER in json.dumps(e)]
             assert len(ours) == 1, (event, settings["hooks"][event])
         agents = os.listdir(os.path.join(d, ".claude", "agents"))
-        assert len(agents) == len(set(agents)) == 10
+        assert len(agents) == len(set(agents)) == 11
         assert inst.doctor()["ok"]
     finally:
         rm(d)
@@ -250,7 +250,7 @@ def test_status_reports_only_real_state():
         inst.install()
         st = inst.status()
         assert st["installed"] and st["skills_installed"] == 68
-        assert len(st["agents"]) == 9
+        assert len(st["agents"]) == 10
         assert st["queue"]["total"] == 0
         assert st["learning"] == {"champion_policies": 0, "challengers": 0, "observations": 0}
         assert st["adapter"]["test_command"] == "npm test"

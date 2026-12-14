@@ -1,7 +1,7 @@
 ---
 name: shared/unlazy
 description: Prevents premature stopping, partial implementation, validation avoidance, and responsibility dumping - while equally preventing pointless overwork.
-agents: [orchestrator, analyst, researcher, builder, design-critic, tester, repairer, reviewer]
+agents: [orchestrator, analyst, researcher, builder, design, design-critic, tester, repairer, reviewer]
 domains: [quality, process]
 triggers: [finish, complete, done, remaining, partial, rest of]
 dependencies: [shared/evidence]

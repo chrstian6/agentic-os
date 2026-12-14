@@ -63,7 +63,7 @@ aos doctor | aos status           installation health (via bin/agentic-os)
 
 ## Agents
 
-`aos-orchestrator`, `aos-analyst`, `aos-researcher`, `aos-builder`, `aos-design-critic`,
+`aos-orchestrator`, `aos-analyst`, `aos-researcher`, `aos-builder`, `aos-design`, `aos-design-critic`,
 `aos-tester`, `aos-repairer`, `aos-reviewer`, `aos-router`. Delegate with the Task tool
 using these names. One clear objective, acceptance criteria, and the routed skills per
 delegation — artifacts, not transcripts.

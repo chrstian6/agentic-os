@@ -1,7 +1,7 @@
 ---
 name: shared/evidence
 description: Ground every claim in something observable. Distinguishes what was run from what was assumed.
-agents: [orchestrator, analyst, researcher, builder, design-critic, tester, repairer, reviewer]
+agents: [orchestrator, analyst, researcher, builder, design, design-critic, tester, repairer, reviewer]
 domains: [quality, verification]
 triggers: [evidence, verify, prove, confirm, claim]
 dependencies: []

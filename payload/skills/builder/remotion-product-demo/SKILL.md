@@ -1,7 +1,7 @@
 ---
 name: builder/remotion-product-demo
 description: Direct and build a code-only motion-graphics product demo video, scene by scene as React code rendered in Remotion at Full HD, from a real app's code, data and an ElevenLabs voice-over.
-agents: [builder, design-critic]
+agents: [builder, design, design-critic]
 domains: [video, remotion, explainer]
 triggers: [remotion, demo video, product video, explainer video, promo video, motion graphics video, voice-over, voiceover, elevenlabs, storyboard, render the video, video for the app]
 dependencies: [builder/motion-graphics-library, builder/product-svg-artist, builder/design-taste]

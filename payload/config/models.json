@@ -38,6 +38,7 @@
     "analyst": "BALANCED",
     "researcher": "BALANCED",
     "builder": "DEEP",
+    "design": "DEEP",
     "design-critic": "BALANCED",
     "tester": "BALANCED",
     "repairer": "BALANCED",

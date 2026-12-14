@@ -1,7 +1,7 @@
 ---
 name: builder/motion-graphics-library
 description: Catalog of kinetic typography styles, motion animations and scene transitions with Remotion code, for picking and building each moment of a code-made motion video.
-agents: [builder, design-critic]
+agents: [builder, design, design-critic]
 domains: [video, typography, remotion]
 triggers: [kinetic typography, kinetic type, motion graphics, text animation video, video transition, scene transition, remotion animation, animated title, lower third, wordmark reveal]
 dependencies: [builder/motion]

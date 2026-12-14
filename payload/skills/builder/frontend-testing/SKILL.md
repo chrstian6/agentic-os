@@ -1,7 +1,7 @@
 ---
 name: builder/frontend-testing
 description: Test UI by behaviour a user can perform - queries, interactions, async, and the visual checks worth automating.
-agents: [builder, tester]
+agents: [builder, design, tester]
 domains: [frontend, testing]
 triggers: [test component, testing library, vitest, jest, playwright, cypress, ui test, snapshot, render test]
 dependencies: [tester/test-design]
