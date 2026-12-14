@@ -133,3 +133,15 @@ def test_review_fixes_hold():
     assert "Lucide outline icons only" not in design.show("scorecard")
     out = _brief('build the "users" table page')
     assert "aos design 'build the \"users\" table page'" in out, out
+
+
+def test_level_one_ui_task_gets_no_design_brief():
+    from runtime import workflow
+    assert workflow.plan("fix typo in the settings page heading")["design"] is False
+    assert workflow.plan("redesign the admin dashboard and its tables")["design"] is True
+    assert "DESIGN:" not in _brief("fix typo in the settings page heading")
+
+
+def test_undo_and_confirm_agree():
+    for part in ("tables", "layout", "laws"):
+        assert "Undo" in design.show(part), part

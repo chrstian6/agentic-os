@@ -49,7 +49,7 @@ every list in the product.
   1280px holds history and related items.
 - **Bulk actions:** a bar appears when rows are selected, above the table, sticky under the
   header: "N selected", the actions, "Clear selection". Never shift rows when it appears.
-  Destructive bulk actions confirm with the count ("Delete 12 lots").
+  Destructive bulk actions: irreversible ones confirm; reversible ones act at once and offer Undo (`states.md`); a confirm names the count ("Delete 12 lots").
 - **Create:** a page or a side sheet, never a modal with more than 4 fields. Single column,
   labels above fields, required by default, optional fields marked "Optional".
 
@@ -63,7 +63,7 @@ every list in the product.
 ## Navigation and search
 - Sidebar groups of at most 7 rows, at most 2 levels deep. Breadcrumbs from level 3.
 - Tabs, filters, sort and page live in the URL, so Back and shared links restore the view.
-- ⌘K (Ctrl K) opens one search: recent items first, results grouped by type, keyboard only,
+- ⌘K (Ctrl K) opens one search: recent items first, results grouped by type, keyboard-first with every result also clickable,
   and an empty result that offers the full search page.
 
 ## Widths

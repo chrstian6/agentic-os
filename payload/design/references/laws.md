@@ -6,7 +6,7 @@ Each law has checks. A failed check is a defect, not a matter of taste.
 - Logo top-left links home. Global search top or ⌘K. Account, settings and logout live in the avatar menu, top-right.
 - System UI: left sidebar nav, page title + primary action top-right of the content, filters above tables.
 - Standard controls only: native-feeling selects, checkboxes and switches. No custom gesture the user must discover.
-- Destructive actions sit last, in red, and ask for confirmation.
+- Destructive actions sit last, in red; irreversible ones confirm; reversible ones act at once and offer Undo (`states.md`).
 
 ## Hick's Law — more choices, slower decisions
 - One primary button per view (or per dialog).
@@ -18,7 +18,7 @@ Each law has checks. A failed check is a defect, not a matter of taste.
 - Hit targets ≥ 44×44px (≥ 32px in dense desktop tables, with padding to make up the hit area).
 - The primary action sits where the task ends (bottom-right of forms and dialogs, top-right of pages).
 - Dangerous and safe actions are never adjacent without spacing (≥ 16px).
-- A row's hit area is the whole row when it opens a detail (`tables.md`); row controls keep their own targets.
+- A row's hit area may be the whole row when it opens a detail (`tables.md`); row controls keep their own targets.
 
 ## Von Restorff Effect — the different thing gets remembered
 - Exactly one emphasized element per region: the primary button, the key KPI, or the alert.
@@ -63,7 +63,7 @@ Mark each ✓ or name the failing screen.
 2. Match with the real world: the user's words, not database or internal names.
 3. User control and freedom: Cancel, Undo or Back on every flow; Esc closes overlays.
 4. Consistency and standards: one term, one component, one placement per thing.
-5. Error prevention: confirm destructive actions; disable what cannot work, with the reason.
+5. Error prevention: of destructive actions, irreversible ones confirm; reversible ones act at once and offer Undo (`states.md`); disable what cannot work, with the reason.
 6. Recognition over recall: show options and recent items; do not make users remember IDs.
 7. Flexibility and efficiency: shortcuts and ⌘K for frequent users, without hiding the path.
 8. Aesthetic and minimalist design: nothing on screen that does not serve the task.

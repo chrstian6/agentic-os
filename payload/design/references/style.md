@@ -35,7 +35,7 @@
 Snippets are in `references/typography.md`.
 
 **Color (OKLCH)**
-- Primary (the project's accent; system blue by default) and semantic colors (success, warning, danger, info) are fixed tokens. Never restyle them per project.
+- Primary is the project's accent token (system blue by default); semantic colors (success, warning, danger, info) are tokens too. Never change them per page or per section.
 - Color theory applies only to accent and category colors (tags, chart series, avatars). Hold L and C, rotate hue: analogous ±30°, split-complementary 180±30°, triadic 120°.
 - Contrast: body ≥ 4.5:1, large text and UI ≥ 3:1, in both themes.
 - No hard-coded hex or rgb. Tokens only.

@@ -32,8 +32,8 @@ density (4dp steps), GitHub Primer data table. One table component for the whole
 
 ## Row actions
 - At most one visible action per row (usually View or the next step), then a "…" menu.
-  The menu lists the next step first, destructive items last after a separator, each
-  confirmed. A disabled item says why.
+  The menu lists the next step first, destructive items last after a separator, where
+  irreversible ones confirm and reversible ones act at once with Undo (`states.md`). A disabled item says why.
 - Row selection: a checkbox column, select-all in the head (current page), and the bulk bar
   from `layout.md`.
 

@@ -14,7 +14,8 @@ not in the code. A screen can use every token and still fail these checks.
   meaning, not direction (more refunds is bad), and never by colour alone.
 - **Accent means interactive.** Links, and row titles on hover, take the accent colour.
   Plain text never does. Row opening follows `tables.md`.
-- **Detail pages.** Use inset grouped lists: label left, value right, an inset hairline
+- **Detail pages.** Use inset grouped lists (a fill region with row hairlines, the one
+  exception to the list border in `style.md`): label left, value right, an inset hairline
   between rows, groups 24px apart.
 - **Surfaces.** Follow the surface rule in `style.md`. When the project mandates a border,
   never remove it wholesale. Never put a card inside a card.

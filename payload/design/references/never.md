@@ -14,7 +14,7 @@ Any hit is a defect. Fix it before handoff.
 - Glow shadows, neon outlines, colored shadows; heavy shadows on static cards
 - Cards nested in cards; fill + border + shadow on one element
 - Pills or `rounded-3xl` on everything; radius off the token scale
-- Changing primary or semantic colors; random accent colors per section; hard-coded hex or rgb
+- Changing primary or semantic colors per page or section; random accent colors per section; hard-coded hex or rgb
 - Low-contrast gray-on-gray text (< 4.5:1 for body)
 - Dark mode made by inverting colors; pure black backgrounds; pure white body text
 - Decorative 3D blobs, abstract stock illustrations, fake dashboard screenshots

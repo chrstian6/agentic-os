@@ -28,8 +28,8 @@ Check every animation against the principles table in `motion.md`. Pass = **0 vi
 - [ ] Shared app or site shell used
 
 ## 6. Layout, Tables, States (System mode)
-- [ ] Layout: page anatomy in `layout.md` order; a dashboard has one lead block; widths checked at 375, 1024, 1280, 1440
-- [ ] Tables: `tables.md` density, alignment, one line per cell, one visible row action, toolbar outside the card
+- [ ] Layout: page anatomy in `layout.md` order; a dashboard has one lead block; planned at the `layout.md` widths, checked in a browser at 375 and 1280
+- [ ] Tables: `tables.md` density, alignment, one line per cell except the lead, one visible row action, toolbar outside the card
 - [ ] States: every view in `states.md` designed (loading skeleton, empty, filtered empty, error, partial, no permission)
 - [ ] Heuristics: Nielsen's 10 and Gestalt in `laws.md` pass
 
