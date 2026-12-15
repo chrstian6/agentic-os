@@ -12,7 +12,8 @@ version: 1.0.0
 
 # Fundamentals
 
-`shared/lazy` decides how much to build (and a project's own `project/lazy`, if any). This decides what the code you do build is made of.
+Build everything the task needs properly, and nothing it does not need. §4 guards the second
+half; the rest of this skill is the first.
 An experienced engineer is not the one who knows the most patterns. It is the one who
 recognises the problem's shape in the first minute and reaches for the boring, correct tool.
 
@@ -73,9 +74,11 @@ These are the tells. Each one needs a reason you can state, or it goes:
 - a generic helper written for the first use case, not the second;
 - concurrency, queues or workers for work that finishes in milliseconds.
 
-The simple version with a named ceiling beats the clever one. Mark the ceiling with a
-`ponytail:` comment that says what would trigger the upgrade. On a hot path (bid, payment,
-ledger, auth, realtime) there is no ceiling to mark: build it properly (`shared/lazy` §3).
+Not over-building is never a reason to under-build. The right algorithm, set-based SQL, an
+index, a lock, an idempotency key and the tests are the job, not extras. A real limit you
+accept (a cap, a scan over a small n) goes in the hand-back as a `tradeoffs` line and in the
+project's task list. Do not leave a `ponytail:` or TODO comment as the record: comments are
+not a queue, and nobody harvests them. On a hot path (§7) there is no accepted limit.
 
 ## 5. Record the trade-off
 
@@ -120,3 +123,45 @@ the change or a real bug; delete throwaway probes before the hand-back.
 
 **Out-of-scope bugs:** a bug you find outside your task goes in `bugs_found` with file:line and
 the input that triggers it. Report it; do not fix it in this diff unless the task needs it.
+
+## 7. Hot paths
+
+A hot path is code where a wrong answer costs money, data or trust, or code that runs per
+viewer or per write at volume:
+
+- bids, auctions, lots closing, proxy bids;
+- payments, payouts, ledgers, invoices, wallets, balances, refunds, settlement, escrow, checkout;
+- auth, sessions, permissions;
+- realtime channels, sockets, fan-out, notifications to many users;
+- migrations, triggers and indexes on those tables.
+
+`aos hotpath` lists the hot files in the current diff. A project adds its own words in
+`config/hotpath.json`. When unsure, treat the path as hot.
+
+On a hot path, build it right the first time. These shortcuts are defects, with the fix:
+
+| Shortcut | Build this instead |
+|---|---|
+| Read the whole table (or the whole ledger) into app code, then filter, sum or page it | Set-based SQL: `where`, `sum`, `group by`, keyset pagination, on an index |
+| N+1: one query per row, per box, per lot, in a loop | One query with a join or `= any($1)`, or one batched call |
+| Read-modify-write on a balance, high bid or counter | One atomic statement, a row lock (`for update`), or a unique constraint |
+| State kept per instance (in-memory map, cache, rate limit, spend cap) | A row, Redis key or advisory lock every instance shares |
+| Polling where a realtime channel exists | Subscribe to the channel; poll only as the documented fallback |
+| A retry or webhook with no idempotency key | An idempotency key or a unique constraint on the event id |
+| A known duplicate or lost write "when the collision happens" | A constraint, an upsert, or a transaction that makes it impossible |
+| Money as a float | Integer minor units |
+
+If the right build is too large for the task, stop and ask the owner. Do not ship the shortcut
+with a comment. `aos audit` fails a new `ponytail:` marker on a hot file unless the owner
+approved it (`--allow-hot-markers`).
+
+A hot change also adds:
+
+- a **concurrency test**: the same write twice at once (`Promise.all`, `asyncio.gather`, two
+  transactions), asserting the invariant: one winner, a balance never negative, one ledger row
+  per event, one charge per idempotency key;
+- **boundary tests**: zero, the reserve, the minimum increment, the last second before close,
+  a duplicate delivery;
+- the reviewer's `reviewer/scale-review` pass, recorded as a `scale:` line.
+
+`aos audit` fails a hot diff without a concurrency test or a `scale:` line.

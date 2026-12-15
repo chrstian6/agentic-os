@@ -1,5 +1,5 @@
 {
-  "count": 69,
+  "count": 68,
   "generated_from": "skills/**/SKILL.md",
   "schema_version": 1,
   "skills": {
@@ -472,7 +472,7 @@
       "version": "1.0.0",
       "weak_context": [],
       "weak_triggers": [],
-      "words": 1237
+      "words": 1695
     },
     "builder/hallmark": {
       "agents": [
@@ -1872,41 +1872,6 @@
       "weak_triggers": [],
       "words": 899
     },
-    "shared/lazy": {
-      "agents": [
-        "builder",
-        "repairer",
-        "analyst",
-        "orchestrator",
-        "tester"
-      ],
-      "conflicts": [],
-      "dependencies": [],
-      "description": "Build the least that works - lazy about scope, never about correctness. The solution ladder for ordinary code; on hot paths (bid, payment, ledger, auth, realtime) no deferred shortcut, the right algorithm first time, and a concurrency test.",
-      "domains": [
-        "engineering",
-        "quality",
-        "process"
-      ],
-      "has_tests": false,
-      "name": "shared/lazy",
-      "path": "skills/shared/lazy/SKILL.md",
-      "priority": 10,
-      "triggers": [
-        "over-engineer",
-        "overengineer",
-        "overbuild",
-        "yagni",
-        "ponytail",
-        "lazy",
-        "shortcut",
-        "hot path"
-      ],
-      "version": "1.0.0",
-      "weak_context": [],
-      "weak_triggers": [],
-      "words": 862
-    },
     "shared/project-structure": {
       "agents": [
         "analyst",
@@ -2062,7 +2027,7 @@
       "version": "1.0.0",
       "weak_context": [],
       "weak_triggers": [],
-      "words": 547
+      "words": 545
     },
     "shared/uncertainty": {
       "agents": [

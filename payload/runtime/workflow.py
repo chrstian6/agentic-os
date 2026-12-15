@@ -210,6 +210,7 @@ def completion_audit(task, agent_artifacts, criteria=(), hot=None, allow_hot_mar
     findings += hotpath.findings(hot, evidence_blob, allow_hot_markers)
     verdict = "COMPLETED" if not findings else ("PARTIAL" if covered else "FAILED")
     return {"verdict": verdict, "criteria_covered": covered, "findings": findings,
+            "warnings": hotpath.warnings(hot),
             "questions": [q for _k, q in AUDIT_QUESTIONS], "audited_at": util.now()}
 
 

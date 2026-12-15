@@ -231,7 +231,7 @@ def build_context(root, prompt, session_id=None, reserve=0):
                     "Still: evidence for any claim, and finish the whole request.")
         # Names only, no inlined text: a trivial turn should not pay for skills, but
         # it should still know which ones exist for it (`aos skills show <name>`).
-        named = [n for n in skills_planned if n not in ("shared/evidence", "project/lazy", "shared/lazy")][:3]
+        named = [n for n in skills_planned if n not in ("shared/evidence",)][:3]
         if named:
             head.append("Relevant skills if needed: %s." % ", ".join(named))
         return " ".join(head)

@@ -12,7 +12,8 @@ version: 1.0.0
 
 # Senior engineer posture
 
-`shared/lazy` decides how little to build (and a project's own `project/lazy`, if any). This decides how to think while building it.
+`builder/fundamentals` decides what to build and what it is made of. This decides how to think
+while building it.
 
 ## Before the first edit
 

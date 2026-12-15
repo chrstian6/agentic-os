@@ -102,7 +102,7 @@ def analyze(diff, untracked=None, words=None):
     """Report hot files, new markers on them, and whether a concurrency test was added."""
     if words is None:
         words = patterns()
-    changed, markers, conc = [], [], False
+    changed, markers, other, conc = [], [], [], False
 
     def see(f, n, text):
         nonlocal conc
@@ -112,8 +112,9 @@ def analyze(diff, untracked=None, words=None):
             return
         if is_test(f):
             conc = conc or bool(CONCURRENCY.search(text))
-        elif MARKER.search(text) and is_hot(f, words):
-            markers.append({"file": f, "line": n, "text": text.strip()[:200]})
+        elif MARKER.search(text):
+            m = {"file": f, "line": n, "text": text.strip()[:200]}
+            (markers if is_hot(f, words) else other).append(m)
 
     for f, n, text in _parse(diff or ""):
         see(f, n, text)
@@ -121,7 +122,8 @@ def analyze(diff, untracked=None, words=None):
         for i, text in enumerate(body.splitlines(), 1):
             see(f, i, text)
     hot = [f for f in changed if is_hot(f, words) and not is_test(f)]
-    return {"hot_files": hot, "hot_markers": markers, "concurrency_test": conc}
+    return {"hot_files": hot, "hot_markers": markers, "other_markers": other,
+            "concurrency_test": conc}
 
 
 def _git(cwd, *args):
@@ -153,6 +155,12 @@ def collect(cwd=None):
         except (OSError, UnicodeDecodeError):
             continue
     return analyze(diff, untracked)
+
+
+def warnings(hot):
+    """A new marker off the hot path: not a failure, but a limit that belongs in the task list."""
+    return ["new ponytail: marker at %s:%s - record the limit as a tradeoffs line and a task, "
+            "not a code comment" % (m["file"], m["line"]) for m in (hot or {}).get("other_markers", [])]
 
 
 def findings(hot, evidence_blob, allow_hot_markers=False):

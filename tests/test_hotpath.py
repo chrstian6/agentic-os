@@ -1,11 +1,11 @@
-"""Risk-tiered lazy: hot paths (bid, payment, ledger, auth, realtime) take no deferred shortcuts."""
+"""Hot paths (bid, payment, ledger, auth, realtime) take no deferred shortcuts."""
 import os
 
 from helpers import PAYLOAD, rm, tmpdir, write
 
 from runtime import hotpath, registry, workflow  # noqa: E402
 
-LAZY = os.path.join(PAYLOAD, "skills", "shared", "lazy", "SKILL.md")
+FUND = os.path.join(PAYLOAD, "skills", "builder", "fundamentals", "SKILL.md")
 BUILDER = os.path.join(PAYLOAD, "agents", "aos-builder.md")
 
 DIFF = """\
@@ -105,24 +105,34 @@ def test_untracked_files_count_as_added():
     assert r["hot_markers"][0]["line"] == 1
 
 
-def test_the_lazy_skill_is_risk_tiered():
-    text = _read(LAZY)
-    meta, _ = registry.parse_frontmatter(text)
-    assert meta["name"] == "shared/lazy"
+def test_fundamentals_carries_the_hot_path_rules_and_no_marker_licence():
+    text = _read(FUND)
     low = text.lower()
-    for needle in ("hot path", "bid", "payment", "ledger", "n+1", "read-modify-write",
-                   "per instance", "poll", "whole table", "concurrency test", "never lazy"):
+    assert "## 7. hot paths" in low
+    for needle in ("bid", "payment", "ledger", "n+1", "read-modify-write", "per instance",
+                   "poll", "whole table", "concurrency test", "idempotency key"):
         assert needle in low, needle
-    assert "no `ponytail:` marker" in low
+    assert "mark the ceiling with a `ponytail:`" not in low, "fundamentals still licenses markers"
+    assert "lazy" not in low, "fundamentals still defers to a lazy skill"
 
 
-def test_the_builder_loads_shared_lazy_and_no_dead_reference_remains():
-    assert "shared/lazy" in _read(BUILDER)
-    for root, _dirs, files in os.walk(os.path.join(PAYLOAD, "skills")):
-        for f in files:
-            if f == "SKILL.md":
-                body = _read(os.path.join(root, f))
-                assert "`project/lazy` decides" not in body, os.path.join(root, f)
+def test_no_lazy_posture_remains():
+    assert not os.path.exists(os.path.join(PAYLOAD, "skills", "shared", "lazy"))
+    for d in ("skills", "agents"):
+        for root, _dirs, files in os.walk(os.path.join(PAYLOAD, d)):
+            for f in files:
+                if f.endswith(".md"):
+                    body = _read(os.path.join(root, f))
+                    for ref in ("project/lazy", "shared/lazy"):
+                        assert ref not in body, (os.path.join(root, f), ref)
+
+
+def test_a_marker_off_the_hot_path_is_a_warning_not_a_failure():
+    hot = hotpath.analyze(DIFF + TEST_DIFF)
+    art = [{"agent": "reviewer", "status": "ok", "summary": "scale: ok", "evidence": ["x"], "tests_run": 1}]
+    res = workflow.completion_audit({"id": 1}, art, hot=hot, allow_hot_markers=True)
+    assert res["verdict"] == "COMPLETED", res["findings"]
+    assert any("components/Button.tsx:1" in w for w in res["warnings"]), res["warnings"]
 
 
 def test_hot_tasks_route_scale_review_to_the_reviewer():
@@ -134,3 +144,5 @@ def test_hot_tasks_route_scale_review_to_the_reviewer():
         workflow.agent_mode = real
     rev = {sk for s in p["stages"] if s["agent"] == "reviewer" for sk in s["skills"]}
     assert "reviewer/scale-review" in rev, rev
+    bld = {sk for s in p["stages"] if s["agent"] == "builder" for sk in s["skills"]}
+    assert "builder/fundamentals" in bld, bld

@@ -210,8 +210,8 @@ def always_for(agent, reg):
 
 
 HOT_FLOOR = {
-    "builder": ["shared/lazy"],
-    "repairer": ["shared/lazy"],
+    "builder": ["builder/fundamentals"],
+    "repairer": ["builder/fundamentals"],
     "tester": ["tester/integration-testing"],
     "reviewer": ["reviewer/scale-review"],
 }
