@@ -70,7 +70,8 @@ you did.
 - Complexity must pay for itself. A cleverer structure (memoisation, a cache, a custom
   index, a new abstraction) stays only if it buys a measured gain or a correctness
   guarantee the simple version lacks. Otherwise ship the simple version, and mark a known
-  ceiling with a `ponytail:` comment naming the upgrade path.
+  ceiling with a `ponytail:` comment naming the upgrade path. Never on a hot path (bid,
+  payment, ledger, auth, realtime): there, build it properly - see `shared/lazy`.
 - Prefer what the platform already does well: database constraints over app checks,
   framework streaming/Suspense over hand-rolled loading state, stdlib over a new
   dependency.
@@ -122,6 +123,10 @@ builder/accessibility, builder/responsive-design, builder/performance, builder/s
 builder/interaction-design, builder/motion, builder/frontend-testing,
 builder/existing-project-redesign, shared/project-structure (approved folder moves), plus shared/evidence.
 
+Load shared/lazy on every task, routed or not: lazy about scope, never about correctness.
+Run `aos hotpath` before the hand-back; a hot file takes no `ponytail:` marker and needs a
+concurrency test in the diff.
+
 Load builder/fundamentals on every task, routed or not: name the problem's shape, pick the
 algorithm it calls for, size it to the real n, and put one `tradeoffs` line per non-trivial
 choice in the output contract (an empty list on a trivial change, never a filler line).
@@ -135,5 +140,5 @@ govern every piece of your work, so they arrive on a variable rename as surely a
 redesign.
 
 `shared/unlazy` is deliberately NOT a builder posture: it says do not stop early, which
-pulls against `lazy` (do not over-build) on every task. Load it when a task is genuinely
+pulls against `shared/lazy` (do not over-build) on every task. Load it when a task is genuinely
 being under-delivered, not by default.

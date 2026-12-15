@@ -3,7 +3,7 @@ name: tester/integration-testing
 description: Test the seams - real components talking to each other, real database, real serialization - where most production bugs actually live.
 agents: [tester, builder]
 domains: [testing, backend]
-triggers: [integration test, api test, database test, test the endpoint, contract test, seam]
+triggers: [integration test, api test, database test, test the endpoint, contract test, seam, concurrency test, race, double submit, bid, payout, ledger, settlement]
 dependencies: [tester/test-design]
 conflicts: []
 priority: 8
@@ -58,3 +58,16 @@ without a full integration environment.
 - Leaking state between tests, producing order-dependent flakes.
 - Testing thirty variations at the integration level that belong in unit tests — keep the
   suite fast enough that people run it.
+
+## Hot paths: the concurrency test
+
+A change to a bid, payment, payout, ledger, auth or realtime path needs one test that runs
+the same write twice at once and asserts the invariant. `aos audit` fails the diff without it.
+
+- Fire both calls together (`Promise.all`, `asyncio.gather`, two DB connections), not one
+  after the other. Sequential calls never meet the race.
+- Assert the invariant, not the status codes: one winning bid, one ledger row per event, a
+  balance that never goes negative, one charge per idempotency key.
+- Add the boundaries next to it: zero, the reserve, the minimum increment, the last second
+  before close, the same webhook delivered twice.
+

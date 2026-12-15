@@ -11,7 +11,7 @@ if __package__ in (None, ""):  # allow `python3 runtime/cli.py`
     __package__ = "runtime"
 
 from . import (adapter, advisories, artifacts, classify, design, evals, guards, learning, memlint,  # noqa: E402
-               metrics, models, paths, queue, registry, router, scan, util, vault, workflow)
+               hotpath, metrics, models, paths, queue, registry, router, scan, util, vault, workflow)
 
 
 def out(obj):
@@ -79,6 +79,12 @@ def main(argv=None):
     p = sub.add_parser("audit", help="completion audit")
     p.add_argument("task_id", type=int)
     p.add_argument("--criteria", default="")
+    p.add_argument("--allow-hot-markers", action="store_true",
+                   help="the owner approved the ponytail: markers on hot paths in this diff")
+    p.add_argument("--no-diff", action="store_true", help="skip the hot-path check of the git diff")
+
+    sub.add_parser("hotpath", help="hot files in this branch's diff, new ponytail: markers on them, "
+                                   "and whether a concurrency test was added")
 
     p = sub.add_parser("queue")
     p.add_argument("action", choices=["add", "list", "ready", "set", "get", "stats", "record", "stale", "cancel-stale", "plan", "next"])
@@ -455,11 +461,20 @@ def main(argv=None):
             return out({"written": path})
         return out(artifacts.read(a.task_id, a.agent))
 
+    if a.cmd == "hotpath":
+        rep = hotpath.collect(os.getcwd())
+        if rep is None:
+            return out({"error": "not a git repository"}) or 2
+        out(rep)
+        return 1 if rep["hot_markers"] or (rep["hot_files"] and not rep["concurrency_test"]) else 0
+
     if a.cmd == "audit":
         con = queue.connect()
         task = queue.get(con, a.task_id) or {"id": a.task_id, "title": ""}
         crit = [c.strip() for c in a.criteria.split("|") if c.strip()]
-        res = workflow.completion_audit(task, artifacts.read(a.task_id), crit)
+        hot = None if a.no_diff else hotpath.collect(os.getcwd())
+        res = workflow.completion_audit(task, artifacts.read(a.task_id), crit,
+                                        hot=hot, allow_hot_markers=a.allow_hot_markers)
         out(res)
         return 0 if res["verdict"] == "COMPLETED" else 1
 

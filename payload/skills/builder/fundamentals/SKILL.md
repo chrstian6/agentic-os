@@ -12,7 +12,7 @@ version: 1.0.0
 
 # Fundamentals
 
-`project/lazy` decides how much to build. This decides what the code you do build is made of.
+`shared/lazy` decides how much to build (and a project's own `project/lazy`, if any). This decides what the code you do build is made of.
 An experienced engineer is not the one who knows the most patterns. It is the one who
 recognises the problem's shape in the first minute and reaches for the boring, correct tool.
 
@@ -74,7 +74,8 @@ These are the tells. Each one needs a reason you can state, or it goes:
 - concurrency, queues or workers for work that finishes in milliseconds.
 
 The simple version with a named ceiling beats the clever one. Mark the ceiling with a
-`ponytail:` comment that says what would trigger the upgrade.
+`ponytail:` comment that says what would trigger the upgrade. On a hot path (bid, payment,
+ledger, auth, realtime) there is no ceiling to mark: build it properly (`shared/lazy` §3).
 
 ## 5. Record the trade-off
 

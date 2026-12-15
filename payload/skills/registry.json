@@ -1,5 +1,5 @@
 {
-  "count": 68,
+  "count": 69,
   "generated_from": "skills/**/SKILL.md",
   "schema_version": 1,
   "skills": {
@@ -472,7 +472,7 @@
       "version": "1.0.0",
       "weak_context": [],
       "weak_triggers": [],
-      "words": 1210
+      "words": 1237
     },
     "builder/hallmark": {
       "agents": [
@@ -1530,7 +1530,13 @@
         "hot path",
         "throughput",
         "capacity",
-        "fan-out"
+        "fan-out",
+        "bid",
+        "auction",
+        "payment",
+        "payout",
+        "ledger",
+        "settlement"
       ],
       "version": "1.0.0",
       "weak_context": [],
@@ -1866,6 +1872,41 @@
       "weak_triggers": [],
       "words": 899
     },
+    "shared/lazy": {
+      "agents": [
+        "builder",
+        "repairer",
+        "analyst",
+        "orchestrator",
+        "tester"
+      ],
+      "conflicts": [],
+      "dependencies": [],
+      "description": "Build the least that works - lazy about scope, never about correctness. The solution ladder for ordinary code; on hot paths (bid, payment, ledger, auth, realtime) no deferred shortcut, the right algorithm first time, and a concurrency test.",
+      "domains": [
+        "engineering",
+        "quality",
+        "process"
+      ],
+      "has_tests": false,
+      "name": "shared/lazy",
+      "path": "skills/shared/lazy/SKILL.md",
+      "priority": 10,
+      "triggers": [
+        "over-engineer",
+        "overengineer",
+        "overbuild",
+        "yagni",
+        "ponytail",
+        "lazy",
+        "shortcut",
+        "hot path"
+      ],
+      "version": "1.0.0",
+      "weak_context": [],
+      "weak_triggers": [],
+      "words": 862
+    },
     "shared/project-structure": {
       "agents": [
         "analyst",
@@ -2021,7 +2062,7 @@
       "version": "1.0.0",
       "weak_context": [],
       "weak_triggers": [],
-      "words": 540
+      "words": 547
     },
     "shared/uncertainty": {
       "agents": [
@@ -2250,12 +2291,19 @@
         "database test",
         "test the endpoint",
         "contract test",
-        "seam"
+        "seam",
+        "concurrency test",
+        "race",
+        "double submit",
+        "bid",
+        "payout",
+        "ledger",
+        "settlement"
       ],
       "version": "1.0.0",
       "weak_context": [],
       "weak_triggers": [],
-      "words": 359
+      "words": 470
     },
     "tester/regression-testing": {
       "agents": [
