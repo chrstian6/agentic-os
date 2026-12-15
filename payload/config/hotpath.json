@@ -1,0 +1,10 @@
+{
+  "_comment": [
+    "Hot paths: files where a deferred shortcut costs money, data or trust.",
+    "The built-in words (bid, auction, payment, payout, ledger, invoice, wallet, balance,",
+    "checkout, refund, settle, escrow, stripe, billing, charge, auth, session, login,",
+    "realtime, socket, websocket) always apply. Add this project's own words to `extra`,",
+    "matched as whole words of the path. config/ survives updates."
+  ],
+  "extra": []
+}

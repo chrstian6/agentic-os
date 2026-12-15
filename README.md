@@ -303,6 +303,7 @@ aos guard-path <path>             what the guards would do with a write
 aos queue ...                     persistent task queue with dependencies
 aos artifact write|read           structured handoff between agents
 aos audit <task_id> --criteria    completion audit
+aos hotpath                       hot files in this diff, ponytail: markers on them, concurrency test
 aos learn ...                     observations, policies, champion/challenger
 aos learn tune [knob] [--apply]   try one config knob's values, keep only a higher eval score
 aos eval [--save-baseline]        score the router on fixed cases (0-100), exit 1 on regression

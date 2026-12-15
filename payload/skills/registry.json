@@ -472,7 +472,7 @@
       "version": "1.0.0",
       "weak_context": [],
       "weak_triggers": [],
-      "words": 1210
+      "words": 1695
     },
     "builder/hallmark": {
       "agents": [
@@ -1530,7 +1530,13 @@
         "hot path",
         "throughput",
         "capacity",
-        "fan-out"
+        "fan-out",
+        "bid",
+        "auction",
+        "payment",
+        "payout",
+        "ledger",
+        "settlement"
       ],
       "version": "1.0.0",
       "weak_context": [],
@@ -2021,7 +2027,7 @@
       "version": "1.0.0",
       "weak_context": [],
       "weak_triggers": [],
-      "words": 540
+      "words": 545
     },
     "shared/uncertainty": {
       "agents": [
@@ -2250,12 +2256,19 @@
         "database test",
         "test the endpoint",
         "contract test",
-        "seam"
+        "seam",
+        "concurrency test",
+        "race",
+        "double submit",
+        "bid",
+        "payout",
+        "ledger",
+        "settlement"
       ],
       "version": "1.0.0",
       "weak_context": [],
       "weak_triggers": [],
-      "words": 359
+      "words": 470
     },
     "tester/regression-testing": {
       "agents": [

@@ -4,7 +4,7 @@ This module is a planner and state machine. It decides *what* should happen and
 records *what did*; the reasoning work itself is performed by the agents Claude Code
 runs. It does not claim to execute agents on its own or in the background.
 """
-from . import adapter, artifacts, classify, models, paths, router, util
+from . import adapter, artifacts, classify, hotpath, models, paths, router, util
 
 TRIVIAL_MAX_LEVEL = 1
 MODES = ("multi", "single")
@@ -180,7 +180,7 @@ AUDIT_QUESTIONS = [
 ]
 
 
-def completion_audit(task, agent_artifacts, criteria=()):
+def completion_audit(task, agent_artifacts, criteria=(), hot=None, allow_hot_markers=False):
     """Return a verdict. COMPLETED requires evidence for every acceptance criterion."""
     findings = []
     covered = []
@@ -207,8 +207,10 @@ def completion_audit(task, agent_artifacts, criteria=()):
             findings.append("%s left uncertainties unresolved: %s" % (a.get("agent"), a["uncertainties"][:3]))
     if criteria and not any(a.get("tests_run") for a in agent_artifacts):
         findings.append("no test was run for a task with acceptance criteria")
+    findings += hotpath.findings(hot, evidence_blob, allow_hot_markers)
     verdict = "COMPLETED" if not findings else ("PARTIAL" if covered else "FAILED")
     return {"verdict": verdict, "criteria_covered": covered, "findings": findings,
+            "warnings": hotpath.warnings(hot),
             "questions": [q for _k, q in AUDIT_QUESTIONS], "audited_at": util.now()}
 
 

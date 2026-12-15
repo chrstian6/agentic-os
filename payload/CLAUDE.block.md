@@ -55,6 +55,7 @@ aos guard '<shell command>'       what the guards would do with it
 aos queue add|list|ready|set      persistent task queue with dependencies
 aos artifact write|read           structured handoff between agents
 aos audit <task_id> --criteria    completion audit
+aos hotpath                       hot files in this diff, ponytail: markers on them, concurrency test
 aos learn ...                     observations, policies, champion/challenger
 aos claims                        which sessions edited which files here (last 2h)
 aos scan                          installed security scanners: CVEs, secrets, SAST

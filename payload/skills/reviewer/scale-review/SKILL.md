@@ -3,7 +3,7 @@ name: reviewer/scale-review
 description: Review a change for what breaks under many concurrent users - per-viewer load, work inside locks, fan-out, connection use, and limits that only show at volume.
 agents: [reviewer]
 domains: [review, performance, scale]
-triggers: [scale, scaling, concurrency, concurrent users, load, performance, realtime, polling, lock, hot path, throughput, capacity, fan-out]
+triggers: [scale, scaling, concurrency, concurrent users, load, performance, realtime, polling, lock, hot path, throughput, capacity, fan-out, bid, auction, payment, payout, ledger, settlement]
 dependencies: [reviewer/code-review]
 conflicts: []
 priority: 9

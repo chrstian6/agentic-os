@@ -6,7 +6,7 @@ to the depth's skill budget after dependency and conflict resolution.
 """
 import re
 
-from . import paths, policy, registry, util
+from . import hotpath, paths, policy, registry, util
 
 STACK_DOMAIN_HINTS = {
     "frontend": ["frontend", "visual", "ui"],
@@ -209,6 +209,14 @@ def always_for(agent, reg):
     return [n for n in wanted if n in reg.get("skills", {})]
 
 
+HOT_FLOOR = {
+    "builder": ["builder/fundamentals"],
+    "repairer": ["builder/fundamentals"],
+    "tester": ["tester/integration-testing"],
+    "reviewer": ["reviewer/scale-review"],
+}
+
+
 def route(task_text, agent=None, budget=6, reg=None, adapter=None, policies=(), min_score=None):
     reg = reg or load_registry()
     if min_score is None:  # tunable: `aos learn tune --knob router.min_score`
@@ -220,6 +228,11 @@ def route(task_text, agent=None, budget=6, reg=None, adapter=None, policies=(), 
     # Postures go in FIRST and do not consume budget: they are the floor, and a
     # busy task is precisely when they would otherwise be crowded out.
     always = always_for(agent, reg)
+    # A task on a bid, payment, ledger, auth or realtime path gets its floor by
+    # wording-independent rule: these are the tasks where a missed skill costs money.
+    if hotpath.task_is_hot(task_text):
+        always += [n for n in HOT_FLOOR.get(agent or "", [])
+                   if n in reg.get("skills", {}) and n not in always]
     for n in always:
         # Tagged whether or not a trigger also matched: it is loaded because it
         # is mandatory, and a reader who sees only "trigger:page" would think
