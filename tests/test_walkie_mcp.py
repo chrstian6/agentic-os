@@ -126,6 +126,23 @@ def test_spoof_and_secret_refused_unknown_process_read_only():
         stranger.close(); a.close(); b.close()
 
 
+def test_reply_accepts_text_like_say():
+    # A live session sent `text` (walkie_say's field) to walkie_reply and got "answer is empty".
+    with tempfile.TemporaryDirectory() as tmp:
+        repo, conn, a, b = world(tmp)
+        conn.execute("update sessions set last_seen=? where id='sid-B'", (time.time() - 300,))
+        peer_b = conn.execute("select callsign from sessions where id='sid-B'").fetchone()[0]
+        a.tool("walkie_ask", to=peer_b, question="ping?")
+        out, err = b.tool("walkie_reply", msg_id=1, text="pong")
+        assert not err and "replied" in out, out
+        tools = {t["name"]: t for t in a.rpc("tools/list")["result"]["tools"]}
+        schema = tools["walkie_reply"]["inputSchema"]
+        assert "text" in schema["properties"] and schema["required"] == ["msg_id"], schema
+        out, err = b.tool("walkie_reply", msg_id=1)
+        assert err and "answer" in out, out
+        a.close(); b.close()
+
+
 def test_name_and_mute():
     with tempfile.TemporaryDirectory() as tmp:
         repo, conn, a, b = world(tmp)
