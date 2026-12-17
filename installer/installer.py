@@ -754,6 +754,14 @@ def validate_distribution():
             "problems": problems}
 
 
+def mcp_register_command(inst):
+    """The `claude mcp add` line for this install's walkie_mcp.py: project-relative, or absolute for ~."""
+    server = os.path.join(inst.root, "runtime", "walkie_mcp.py")
+    if not inst.is_home_install():
+        server = os.path.relpath(server, inst.project)
+    return "claude mcp add -s local walkie -- python3 " + server
+
+
 def _short(path):
     """A path a person can read: ~ for home, and relative when we are inside it."""
     path = os.path.abspath(path)
@@ -827,7 +835,7 @@ def setup(inst, a):
         log('    2. Try /agentic-os:aos plan "<a task>" (plugin), or %s plan "<a task>".'
             % _short(os.path.join(inst.root, "bin", "aos")), inst.quiet)
         log("    3. Optional, Walkie (session-to-session messages). Register its tools once:", inst.quiet)
-        log("       claude mcp add -s local walkie -- python3 .claude/agentic-os/runtime/walkie_mcp.py", inst.quiet)
+        log("       " + mcp_register_command(inst), inst.quiet)
         log("", inst.quiet)
     return 0 if res["ok"] else 1
 
@@ -918,7 +926,7 @@ def main(argv=None):
             log("    3. Optional, to see a plan by hand:", inst.quiet)
             log("       .claude/agentic-os/bin/aos plan \"<a task>\"", inst.quiet)
             log("    4. Optional, session-to-session messages (Walkie). Register its tools once:", inst.quiet)
-            log("       claude mcp add -s local walkie -- python3 .claude/agentic-os/runtime/walkie_mcp.py", inst.quiet)
+            log("       " + mcp_register_command(inst), inst.quiet)
             log("", inst.quiet)
             log("  Tune it     .claude/agentic-os/config/    (your edits survive updates)", inst.quiet)
             log("  Check it    .claude/agentic-os/bin/agentic-os status", inst.quiet)

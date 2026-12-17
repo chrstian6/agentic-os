@@ -598,3 +598,17 @@ def test_post_install_output_says_how_to_register_the_walkie_mcp_server():
         assert not os.path.exists(os.path.join(d, ".mcp.json"))
     finally:
         rm(d)
+
+
+def test_mcp_hint_path_follows_the_install_root():
+    d = project()
+    try:
+        inst = installer.Install(d, quiet=True)
+        assert installer.mcp_register_command(inst) == \
+            "claude mcp add -s local walkie -- python3 .claude/agentic-os/runtime/walkie_mcp.py"
+        home = installer.Install(os.path.expanduser("~"), quiet=True)
+        cmd = installer.mcp_register_command(home)
+        want = os.path.join(os.path.expanduser("~"), ".claude", "agentic-os", "runtime", "walkie_mcp.py")
+        assert cmd.endswith("python3 " + want), cmd
+    finally:
+        rm(d)

@@ -21,7 +21,8 @@ DEFAULTS = {"enabled": True, "capture_tasks": False, "inject_max_lines": 10,
             "contract_pin_hours": 24, "stop_hook_answers": True,
             "migrations_dir": "supabase/migrations",
             "migration_commands": ["migrate:neon", "ship:migration", "ship-migration.sh"],
-            "gate_patterns": ["gate:*", "gate.sh"]}
+            "gate_patterns": ["gate:*", "gate.sh"],
+            "remote_branches": ["origin/dev", "origin/main", "origin/master"]}
 
 SAY_KINDS = ("note", "intent", "contract", "handoff")
 RANK = {"ask": 0, "reply": 0, "handoff": 1, "contract": 2, "intent": 3, "note": 4}
@@ -82,11 +83,23 @@ class WalkieError(Exception):
     """A refusal the caller should show as is."""
 
 
+def _same_type(value, default):
+    """A config value is used only when it has its default's type (a string is not a list of globs)."""
+    if isinstance(default, list):
+        return isinstance(value, list) and all(isinstance(x, str) for x in value)
+    if isinstance(default, bool):
+        return isinstance(value, bool)
+    if isinstance(default, int):
+        return isinstance(value, int) and not isinstance(value, bool)
+    return isinstance(value, type(default))
+
+
 def cfg():
     out = dict(DEFAULTS)
     try:
         with open(os.path.join(ROOT, "config", "walkie.json"), encoding="utf-8") as fh:
-            out.update({k: v for k, v in json.load(fh).items() if k in DEFAULTS})
+            out.update({k: v for k, v in json.load(fh).items()
+                        if k in DEFAULTS and _same_type(v, DEFAULTS[k])})
     except (IOError, OSError, ValueError):
         pass
     return out

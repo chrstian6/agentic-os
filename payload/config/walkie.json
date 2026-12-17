@@ -13,5 +13,6 @@
   "stop_hook_answers": true,
   "migrations_dir": "supabase/migrations",
   "migration_commands": ["migrate:neon", "ship:migration", "ship-migration.sh"],
-  "gate_patterns": ["gate:*", "gate.sh"]
+  "gate_patterns": ["gate:*", "gate.sh"],
+  "remote_branches": ["origin/dev", "origin/main", "origin/master"]
 }

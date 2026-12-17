@@ -312,12 +312,17 @@ def _remote_migration_top(co):
     """Highest migration number on the remote default branch (read only; 0 when it cannot be read)."""
     if not co:
         return 0
-    ref = _git(co, "symbolic-ref", "--short", "refs/remotes/origin/HEAD") or "origin/dev"
+    head = _git(co, "symbolic-ref", "--short", "refs/remotes/origin/HEAD")
     top = 0
-    for line in (_git(co, "ls-tree", "--name-only", ref, _migrations_dir() + "/") or "").splitlines():
-        base = os.path.basename(line)
-        if base[:4].isdigit():
-            top = max(top, int(base[:4]))
+    for ref in ([head] if head else []) + walkie.cfg()["remote_branches"]:
+        listing = _git(co, "ls-tree", "--name-only", ref, _migrations_dir() + "/")
+        if listing is None:                      # this ref does not resolve: try the next
+            continue
+        for line in listing.splitlines():
+            base = os.path.basename(line)
+            if base[:4].isdigit():
+                top = max(top, int(base[:4]))
+        break
     return top
 
 
