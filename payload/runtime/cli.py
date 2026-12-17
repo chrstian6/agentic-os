@@ -152,6 +152,9 @@ def main(argv=None):
                    nargs="?", default="status")
     p.add_argument("args", nargs="*")
     sub.add_parser("claims", help="which sessions edited which files in this repo (last 2h)")
+    p = sub.add_parser("walkie", help="session-to-session messages: status | tail [n] | lock migration | unlock <kind> <key> | git-hooks install|uninstall")
+    p.add_argument("action", choices=["status", "tail", "lock", "unlock", "event", "git-hooks"], nargs="?", default="status")
+    p.add_argument("args", nargs="*")
     p = sub.add_parser("scan", help="run the installed security scanners (npm audit, osv-scanner, gitleaks, "
                                     "semgrep); exit 1 on findings, 2 when nothing ran or a --require tool is missing, 3 on a scanner error")
     p.add_argument("--path", default=".")
@@ -207,6 +210,10 @@ def main(argv=None):
         res["exit"] = code
         out(res)
         return code
+    if a.cmd == "walkie":
+        from runtime import walkie
+        print(walkie.cli(a.action, a.args, os.getcwd()))
+        return 0
     if a.cmd == "claims":
         from runtime import claims
         rows = claims.others(os.getcwd(), None)

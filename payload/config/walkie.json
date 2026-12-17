@@ -1,0 +1,17 @@
+{
+  "enabled": true,
+  "capture_tasks": false,
+  "inject_max_lines": 10,
+  "message_max_chars": 300,
+  "live_minutes": 30,
+  "active_seconds": 60,
+  "ttl_hours": 24,
+  "ask_max_wait_s": 30,
+  "ask_expiry_minutes": 15,
+  "intent_hours": 2,
+  "contract_pin_hours": 24,
+  "stop_hook_answers": true,
+  "migrations_dir": "supabase/migrations",
+  "migration_commands": ["migrate:neon", "ship:migration", "ship-migration.sh"],
+  "gate_patterns": ["gate:*", "gate.sh"]
+}

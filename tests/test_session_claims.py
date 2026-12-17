@@ -28,6 +28,12 @@ def _repo():
     return d
 
 
+def _db(d):
+    """The walkie store of repo `d`: claims are rows of its `claims` table."""
+    from runtime import walkie
+    return walkie.connect(os.path.join(d, ".git"))
+
+
 def _edit(sid, cwd, path):
     """A finished Write by session `sid`: what PostToolUse sees."""
     return run("post_tool_use.py", {"session_id": sid, "cwd": cwd, "tool_name": "Write",
@@ -39,12 +45,6 @@ def _pre(sid, cwd, path):
                                   "tool_input": {"file_path": path, "old_string": "x",
                                                  "new_string": "y"}})
     return (out or {}).get("hookSpecificOutput", {})
-
-
-def _claims_file(d):
-    common = _git(d, "rev-parse", "--git-common-dir")
-    return os.path.join(d, common, "aos-claims.json") if not os.path.isabs(common) else \
-        os.path.join(common, "aos-claims.json")
 
 
 def test_another_sessions_edit_warns_without_blocking():
@@ -89,10 +89,8 @@ def test_an_old_claim_expires():
     try:
         f = os.path.join(d, "a.py")
         _edit("sess-one", d, f)
-        path = _claims_file(d)
-        data = json.load(open(path))
-        data["sess-one"]["files"]["a.py"] = time.time() - 3 * 3600
-        json.dump(data, open(path, "w"))
+        _db(d).execute("update claims set ts=? where session_id='sess-one' and path='a.py'",
+                       (time.time() - 3 * 3600,))
         assert "additionalContext" not in _pre("sess-two", d, f)
     finally:
         rm(d)
@@ -152,8 +150,8 @@ def test_a_relative_path_is_resolved_against_cwd():
         sub = os.path.join(d, "sub")
         os.makedirs(sub)
         _edit("sess-one", sub, "b.py")
-        data = json.load(open(_claims_file(d)))
-        assert "sub/b.py" in data["sess-one"]["files"], data
+        paths = [r[0] for r in _db(d).execute("select path from claims where session_id='sess-one'")]
+        assert "sub/b.py" in paths, paths
     finally:
         rm(d)
 
@@ -166,8 +164,8 @@ def test_concurrent_writers_keep_every_claim():
         procs = [subprocess.Popen(["python3", "-c", code, "s%02d" % i], env=GIT_ENV)
                  for i in range(20)]
         assert all(p.wait() == 0 for p in procs)
-        data = json.load(open(_claims_file(d)))
-        assert len(data) == 20, sorted(data)
+        n = _db(d).execute("select count(distinct session_id) from claims").fetchone()[0]
+        assert n == 20, n
     finally:
         rm(d)
 
@@ -176,10 +174,8 @@ def test_the_warning_dates_the_file_not_the_sessions_last_write():
     d = _repo()
     try:
         _edit("sess-one", d, os.path.join(d, "a.py"))
-        path = _claims_file(d)
-        data = json.load(open(path))
-        data["sess-one"]["files"]["a.py"] = time.time() - 90 * 60
-        json.dump(data, open(path, "w"))
+        _db(d).execute("update claims set ts=? where session_id='sess-one' and path='a.py'",
+                       (time.time() - 90 * 60,))
         _edit("sess-one", d, os.path.join(d, "c.py"))
         ctx = _pre("sess-two", d, os.path.join(d, "a.py")).get("additionalContext", "")
         assert "90m ago" in ctx, ctx
@@ -192,10 +188,7 @@ def test_cli_survives_a_malformed_store():
     d = _repo()
     try:
         _edit("sess-one", d, os.path.join(d, "a.py"))
-        path = _claims_file(d)
-        data = json.load(open(path))
-        data["sess-one"]["at"] = "yesterday"
-        json.dump(data, open(path, "w"))
+        _db(d).execute("insert or replace into claims values('sess-bad', ?, 'b.py', 'main', 'yesterday')", (d,))
         r = subprocess.run([os.path.join(PAYLOAD, "bin", "aos"), "claims"], cwd=d,
                            capture_output=True, text=True, env=dict(GIT_ENV, AOS_HOME=PAYLOAD))
         assert r.returncode == 0 and "a.py" in r.stdout, r
@@ -208,11 +201,9 @@ def test_infinite_and_future_times_are_skipped_not_fatal():
     try:
         f = os.path.join(d, "a.py")
         _edit("sess-one", d, f)
-        path = _claims_file(d)
-        data = json.load(open(path))
-        data["sess-bad"] = {"files": {"a.py": float("inf")}, "at": 1}
-        data["sess-future"] = {"files": {"a.py": time.time() + 10 ** 9}, "at": 1}
-        json.dump(data, open(path, "w"))
+        db = _db(d)
+        for sid, ts in (("sess-bad", float("inf")), ("sess-future", time.time() + 10 ** 9)):
+            db.execute("insert or replace into claims values(?,?,?,?,?)", (sid, d, "a.py", "main", ts))
         ctx = _pre("sess-two", d, f).get("additionalContext", "")
         assert "sess-one"[:8] in ctx and "sess-bad" not in ctx and "sess-fut" not in ctx, ctx
     finally:
