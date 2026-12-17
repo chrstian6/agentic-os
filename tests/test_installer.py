@@ -75,8 +75,9 @@ def test_install_is_idempotent():
         settings = json.load(open(os.path.join(d, ".claude", "settings.json")))
         for event in ("PreToolUse", "PostToolUse", "SessionStart"):
             ours = [e for e in settings["hooks"][event]
-                    if installer.HOOK_MARKER in json.dumps(e)]
+                    if installer.HOOK_MARKER in json.dumps(e) and "walkie_hook.py" not in json.dumps(e)]
             assert len(ours) == 1, (event, settings["hooks"][event])
+            assert len(_walkie_entries(settings, event)) == 1, (event, settings["hooks"][event])
         agents = os.listdir(os.path.join(d, ".claude", "agents"))
         assert len(agents) == len(set(agents)) == 10
         assert inst.doctor()["ok"]
@@ -519,5 +520,95 @@ def test_project_install_wires_its_own_hooks_even_with_the_plugin_enabled():
         installer.Install(d, quiet=True).install()
         text = open(os.path.join(d, ".claude", "settings.json"), encoding="utf-8").read()
         assert installer.has_hook_marker(text), text
+    finally:
+        rm(d)
+
+
+WALKIE_EVENTS = ("SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "Stop", "SessionEnd")
+
+
+def _walkie_entries(settings, event):
+    return [e for e in settings["hooks"].get(event, []) if "walkie_hook.py" in json.dumps(e)]
+
+
+def test_install_wires_the_walkie_hooks():
+    d = project()
+    try:
+        installer.Install(d, quiet=True).install()
+        settings = json.load(open(os.path.join(d, ".claude", "settings.json")))
+        for event in WALKIE_EVENTS:
+            (entry,) = _walkie_entries(settings, event)
+            hook = entry["hooks"][0]
+            assert hook["command"].endswith('walkie_hook.py" %s' % event), hook
+            assert hook["timeout"] == 10, hook
+            assert installer.HOOK_MARKER in hook["command"].replace("\\", "/"), hook
+            # the existing hooks of that event are still there beside it
+            if event in ("PreToolUse", "PostToolUse", "SessionStart", "UserPromptSubmit", "Stop"):
+                assert len([e for e in settings["hooks"][event]
+                            if "walkie_hook.py" not in json.dumps(e)]) == 1, event
+        assert _walkie_entries(settings, "PreToolUse")[0]["matcher"] == "Edit|Write|MultiEdit|NotebookEdit|Bash"
+        assert _walkie_entries(settings, "PostToolUse")[0]["matcher"] == "Bash|Write|Edit|MultiEdit|NotebookEdit"
+        for event in ("SessionStart", "UserPromptSubmit", "Stop", "SessionEnd"):
+            assert "matcher" not in _walkie_entries(settings, event)[0], event
+    finally:
+        rm(d)
+
+
+def test_reinstall_keeps_each_walkie_hook_once():
+    d = project()
+    try:
+        inst = installer.Install(d, quiet=True)
+        inst.install()
+        inst.install()
+        inst.install()
+        settings = json.load(open(os.path.join(d, ".claude", "settings.json")))
+        for event in WALKIE_EVENTS:
+            assert len(_walkie_entries(settings, event)) == 1, (event, settings["hooks"][event])
+        ours = [e for e in settings["hooks"]["PreToolUse"] if installer.HOOK_MARKER in json.dumps(e)]
+        assert len(ours) == 2, ours
+    finally:
+        rm(d)
+
+
+def test_uninstall_removes_the_walkie_hooks_and_keeps_foreign_ones():
+    d = project()
+    try:
+        write(os.path.join(d, ".claude", "settings.json"),
+              json.dumps({"hooks": {"SessionEnd": [{"hooks": [{"type": "command", "command": "echo mine"}]}]}}))
+        inst = installer.Install(d, quiet=True)
+        inst.install()
+        inst.uninstall()
+        settings = json.load(open(os.path.join(d, ".claude", "settings.json")))
+        assert "walkie_hook.py" not in json.dumps(settings)
+        assert settings["hooks"]["SessionEnd"][0]["hooks"][0]["command"] == "echo mine"
+    finally:
+        rm(d)
+
+
+def test_post_install_output_says_how_to_register_the_walkie_mcp_server():
+    import io
+    import contextlib
+    d = project()
+    try:
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            installer.main(["install", "--project", d])
+        out = buf.getvalue()
+        assert "claude mcp add -s local walkie -- python3 .claude/agentic-os/runtime/walkie_mcp.py" in out, out
+        assert not os.path.exists(os.path.join(d, ".mcp.json"))
+    finally:
+        rm(d)
+
+
+def test_mcp_hint_path_follows_the_install_root():
+    d = project()
+    try:
+        inst = installer.Install(d, quiet=True)
+        assert installer.mcp_register_command(inst) == \
+            "claude mcp add -s local walkie -- python3 .claude/agentic-os/runtime/walkie_mcp.py"
+        home = installer.Install(os.path.expanduser("~"), quiet=True)
+        cmd = installer.mcp_register_command(home)
+        want = os.path.join(os.path.expanduser("~"), ".claude", "agentic-os", "runtime", "walkie_mcp.py")
+        assert cmd.endswith("python3 " + want), cmd
     finally:
         rm(d)

@@ -1,85 +1,21 @@
 """Which session is editing which files, shared by every session and worktree of one repo.
 
-A claim is a recent successful write. The store lives in the git common dir, so a worktree
-and its main checkout read the same file, and paths are kept relative to each checkout's
-top level so the same file in two worktrees compares equal. The repo is found from the
-edited file's own folder, not the session's cwd: an orchestrator in the main checkout
-edits a worktree by absolute path.
+A claim is a recent successful write. The store is the `claims` table of the walkie DB in the
+git common dir (runtime/walkie.py), so a worktree and its main checkout read the same rows, and
+paths are kept relative to each checkout's top level so the same file in two worktrees compares
+equal. The repo is found from the edited file's own folder, not the session's cwd: an
+orchestrator in the main checkout edits a worktree by absolute path.
 """
-import json
 import os
-import subprocess
 import time
 
-try:
-    import fcntl
-except ImportError:          # Windows: no flock
-    fcntl = None
+from . import walkie
 
 TTL = 2 * 3600            # a file counts as claimed for 2h after its last edit
 MAX_FILES = 50            # per session, newest kept
 
-
-def _num(v):
-    return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
-
-
-def _repo(where):
-    """(claims file, checkout top, branch) for the repo holding folder `where`, or None."""
-    d = os.path.abspath(where or os.getcwd())
-    while d and not os.path.isdir(d):          # a new file's folder may not exist yet
-        parent = os.path.dirname(d)
-        if parent == d:
-            return None
-        d = parent
-    try:
-        r = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir",
-                            "--show-toplevel", "--abbrev-ref", "HEAD"],
-                           cwd=d, capture_output=True, text=True, timeout=2)
-        if r.returncode:
-            return None
-        common, top, branch = (r.stdout.strip().splitlines() + ["", "", ""])[:3]
-        if not common or not top:
-            return None
-        return os.path.join(common, "aos-claims.json"), os.path.realpath(top), branch
-    except Exception:
-        return None
-
-
-def _locate(cwd, path):
-    """(repo, repo-relative path) for a file, or (None, None)."""
-    if not path:
-        return None, None
-    full = os.path.realpath(path if os.path.isabs(path)
-                            else os.path.join(cwd or os.getcwd(), path))
-    repo = _repo(os.path.dirname(full))
-    if not repo:
-        return None, None
-    rel = os.path.relpath(full, repo[1])
-    if rel == os.pardir or rel.startswith(os.pardir + os.sep):
-        return None, None
-    return repo, rel
-
-
-def _load(path):
-    try:
-        with open(path) as fh:
-            data = json.load(fh)
-        return data if isinstance(data, dict) else {}
-    except (IOError, OSError, ValueError):
-        return {}
-
-
-def _live(data, now):
-    """Drop expired files, malformed entries and empty sessions."""
-    out = {}
-    for sid, c in data.items():
-        if not isinstance(c, dict) or not isinstance(c.get("files"), dict):
-            continue
-        files = {f: t for f, t in c["files"].items() if _num(t) and 0 <= now - t < TTL}
-        if files:
-            out[sid] = dict(c, files=files, at=max(files.values()))
-    return out
+_repo = walkie.repo
+_locate = walkie.locate
 
 
 def record(cwd, sid, path, now=None):
@@ -87,33 +23,14 @@ def record(cwd, sid, path, now=None):
     repo, rel = _locate(cwd, path)
     if not repo or not sid:
         return
-    store, top, branch = repo
-    # Every session and worktree writes this one file: serialise the read-modify-write.
-    with open(store + ".lock", "a") as lock:
-        if fcntl:
-            fcntl.flock(lock, fcntl.LOCK_EX)
-        # ponytail: no lock on Windows; add msvcrt.locking if claims run there.
-        # Read the clock under the lock: a writer that waited must not see the
-        # entries written while it waited as "in the future" and drop them.
-        now = now or time.time()
-        data = _live(_load(store), now)
-        mine = data.get(sid) or {"files": {}}
-        mine["files"][rel] = now
-        mine["files"] = dict(sorted(mine["files"].items(), key=lambda kv: kv[1])[-MAX_FILES:])
-        mine.update(top=top, branch=branch, at=now)
-        data[sid] = mine
-        tmp = "%s.%d.tmp" % (store, os.getpid())
-        with open(tmp, "w") as fh:
-            json.dump(data, fh)
-        os.replace(tmp, store)
+    common, top, branch = repo
+    walkie.record_claim(walkie.connect(common), sid, top, branch, rel, now or time.time(), TTL, MAX_FILES)
 
 
 def _others(repo, sid, now=None):
     if not repo:
         return []
-    data = _live(_load(repo[0]), now or time.time())
-    rows = [dict(c, session=s) for s, c in data.items() if s != sid]
-    return sorted(rows, key=lambda c: -c["at"])
+    return walkie.claim_groups(walkie.connect(repo[0]), sid, now or time.time(), TTL)
 
 
 def others(cwd, sid, now=None):

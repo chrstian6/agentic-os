@@ -431,7 +431,17 @@ class Install(object):
             ("Stop", None, "stop.py"),
             ("SubagentStop", None, "stop.py"),
             ("PreCompact", None, "pre_compact.py"),
+            # Walkie: session-to-session messages; the hook takes its event as an argument
+            ("SessionStart", None, "walkie_hook.py"),
+            ("UserPromptSubmit", None, "walkie_hook.py"),
+            ("PreToolUse", "Edit|Write|MultiEdit|NotebookEdit|Bash", "walkie_hook.py"),
+            ("PostToolUse", "Bash|Write|Edit|MultiEdit|NotebookEdit", "walkie_hook.py"),
+            ("Stop", None, "walkie_hook.py"),
+            ("SessionEnd", None, "walkie_hook.py"),
         ]
+        # idempotent: drop every entry of ours first, then add each wanted one once
+        for event in list(hooks):
+            hooks[event] = [e for e in hooks[event] if not has_hook_marker(json.dumps(e))]
         written = []
         # $CLAUDE_PROJECT_DIR is what Claude Code sets for every hook, and it follows
         # the checkout the session is actually in - so the same settings.json works
@@ -440,11 +450,10 @@ class Install(object):
         base = "$HOME/.claude/agentic-os" if self.is_home_install() \
             else "$CLAUDE_PROJECT_DIR/.claude/agentic-os"
         for event, matcher, script in wanted:
-            cmd = 'PYTHONUTF8=1 python3 "%s/hooks/%s"' % (base, script)
+            walkie = script == "walkie_hook.py"
+            cmd = 'PYTHONUTF8=1 python3 "%s/hooks/%s"' % (base, script) + (" " + event if walkie else "")
             entries = hooks.setdefault(event, [])
-            entries[:] = [e for e in entries
-                          if not has_hook_marker(json.dumps(e))]  # idempotent: drop ours, re-add
-            entry = {"hooks": [{"type": "command", "command": cmd, "timeout": 15}]}
+            entry = {"hooks": [{"type": "command", "command": cmd, "timeout": 10 if walkie else 15}]}
             if matcher:
                 entry["matcher"] = matcher
             entries.append(entry)
@@ -745,6 +754,14 @@ def validate_distribution():
             "problems": problems}
 
 
+def mcp_register_command(inst):
+    """The `claude mcp add` line for this install's walkie_mcp.py: project-relative, or absolute for ~."""
+    server = os.path.join(inst.root, "runtime", "walkie_mcp.py")
+    if not inst.is_home_install():
+        server = os.path.relpath(server, inst.project)
+    return "claude mcp add -s local walkie -- python3 " + server
+
+
 def _short(path):
     """A path a person can read: ~ for home, and relative when we are inside it."""
     path = os.path.abspath(path)
@@ -817,6 +834,8 @@ def setup(inst, a):
         log("    1. Restart Claude Code so it loads the hooks.", inst.quiet)
         log('    2. Try /agentic-os:aos plan "<a task>" (plugin), or %s plan "<a task>".'
             % _short(os.path.join(inst.root, "bin", "aos")), inst.quiet)
+        log("    3. Optional, Walkie (session-to-session messages). Register its tools once:", inst.quiet)
+        log("       " + mcp_register_command(inst), inst.quiet)
         log("", inst.quiet)
     return 0 if res["ok"] else 1
 
@@ -906,6 +925,8 @@ def main(argv=None):
             log("    2. Just work. Every prompt is classified and routed automatically.", inst.quiet)
             log("    3. Optional, to see a plan by hand:", inst.quiet)
             log("       .claude/agentic-os/bin/aos plan \"<a task>\"", inst.quiet)
+            log("    4. Optional, session-to-session messages (Walkie). Register its tools once:", inst.quiet)
+            log("       " + mcp_register_command(inst), inst.quiet)
             log("", inst.quiet)
             log("  Tune it     .claude/agentic-os/config/    (your edits survive updates)", inst.quiet)
             log("  Check it    .claude/agentic-os/bin/agentic-os status", inst.quiet)

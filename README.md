@@ -304,6 +304,7 @@ aos queue ...                     persistent task queue with dependencies
 aos artifact write|read           structured handoff between agents
 aos audit <task_id> --criteria    completion audit
 aos hotpath                       hot files in this diff, ponytail: markers on them, concurrency test
+aos walkie status|tail|lock|unlock|event|git-hooks   session-to-session messages and locks (docs/walkie.md)
 aos learn ...                     observations, policies, champion/challenger
 aos learn tune [knob] [--apply]   try one config knob's values, keep only a higher eval score
 aos eval [--save-baseline]        score the router on fixed cases (0-100), exit 1 on regression
@@ -465,7 +466,7 @@ bin/agentic-os validate         # check the distribution before shipping
 
 **Docs:** `docs/installation.md` · `docs/automatic-mode.md` · `docs/agents.md` ·
 `docs/skills.md` · `docs/routing.md` · `docs/queue.md` · `docs/guards.md` ·
-`docs/learning.md` · `docs/extending.md` · `docs/troubleshooting.md` · `docs/limitations.md`
+`docs/learning.md` · `docs/walkie.md` · `docs/extending.md` · `docs/troubleshooting.md` · `docs/limitations.md`
 
 ## License
 
