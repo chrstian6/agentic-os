@@ -32,9 +32,10 @@ TOOLS = [
      "an idle one is queued and you continue.",
      _schema({"to": _S, "question": _S, "file_hint": _S, "wait_s": {"type": "number"}},
              ["to", "question"])),
-    ("walkie_reply", "Answer an ask addressed to you (msg_id from the peer-message).",
-     _schema({"msg_id": {"type": "integer"}, "answer": _S, "files": {"type": "array", "items": _S}},
-             ["msg_id", "answer"])),
+    ("walkie_reply", "Answer an ask addressed to you (msg_id from the peer-message). Put the answer "
+     "in `answer` (`text` also works).",
+     _schema({"msg_id": {"type": "integer"}, "answer": _S, "text": _S,
+              "files": {"type": "array", "items": _S}}, ["msg_id"])),
     ("walkie_inbox", "Messages and events not yet delivered to you; marks them delivered.",
      _schema({}, [])),
     ("walkie_status", "Roster, or one session's branch, changed files, intent and pinned contracts.",
@@ -80,7 +81,9 @@ def call(ctx, tool, a):
                          a.get("file_hint"), a.get("pin_key"))
         return "sent (msg_id=%d)" % mid
     if tool == "walkie_reply":
-        return "replied (msg_id=%d)" % walkie.reply(conn, me, a.get("msg_id"), a.get("answer"), now,
+        # walkie_say names its field `text`; peers carry that name over, so take it here too.
+        answer = a.get("answer") or a.get("text")
+        return "replied (msg_id=%d)" % walkie.reply(conn, me, a.get("msg_id"), answer, now,
                                                     a.get("files"))
     if tool == "walkie_name":
         return "callsign is now %s" % walkie.name(conn, me, a.get("name"), now)
