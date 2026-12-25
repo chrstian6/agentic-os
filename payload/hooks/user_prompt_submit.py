@@ -72,6 +72,27 @@ def is_harness_message(text):
                for m in HARNESS_MARKERS)
 
 
+REMINDER_OPEN, REMINDER_CLOSE = "<system-reminder>", "</system-reminder>"
+
+
+def typed_text(prompt):
+    """The prompt without the reminder blocks the app puts in front of it.
+
+    A worktree session's first message is a <system-reminder> block, then the typed text:
+    left in place, the block made the whole message look like a harness notice and the
+    plan was skipped silently. A message that is only reminders is returned as it came,
+    so it still reads as a harness message.
+    """
+    text = (prompt or "").strip()
+    rest = text
+    while rest.startswith(REMINDER_OPEN):
+        _block, closed, after = rest.partition(REMINDER_CLOSE)
+        if not closed:
+            break
+        rest = after.strip()
+    return rest or text
+
+
 def _body(path):
     """Skill text without its frontmatter."""
     try:
@@ -381,8 +402,8 @@ def build_context(root, prompt, session_id=None, reserve=0):
 def main():
     root = _boot.load()
     data = _boot.payload()
-    prompt, sid = data.get("prompt", ""), data.get("session_id")
-    text = (prompt or "").strip()
+    prompt, sid = typed_text(data.get("prompt", "")), data.get("session_id")
+    text = prompt
     rule_text, discuss = "", False
     if not any(text.startswith(p) for p in _cfg(root).get("skip_prefixes", [])) \
             and not is_harness_message(text):

@@ -242,8 +242,13 @@ def tune(cases, knob, apply=False, start=None, config_path=None, log_path=None):
     log_path = log_path or paths.state("evals", "tune.jsonl")
     os.makedirs(os.path.dirname(log_path), exist_ok=True)
     tries, best, best_score = [], current, base
+    # A higher risk threshold makes fewer tasks risky, which turns off guards (the
+    # high-risk edit intercept, the risk workflow floor). Tuning may only tighten risk;
+    # raising one is a human edit to risk.json. Labels are agent-writable, so a score
+    # gain is not enough authority to loosen.
+    tighten_only = knob.startswith("risk.")
     for value in grid:
-        if value == current:
+        if value == current or (tighten_only and value > current):
             continue
         trial = json.loads(json.dumps(cfg))
         _set(trial, keys, value)

@@ -119,6 +119,31 @@ def test_tune_keeps_a_change_only_when_the_score_rises_and_logs_each_try():
         rm(d)
 
 
+def test_tune_may_tighten_a_risk_threshold_but_never_raise_it():
+    # A higher threshold turns off high-risk guards, and the labels behind the score are
+    # agent-writable: a better score must not be enough to loosen one.
+    d = tmpdir()
+    real = evals._score_with
+    try:
+        cfg = os.path.join(d, "risk.json")
+        for knob, current, up, down in (("risk.elevated", 2, 3, 1), ("risk.high", 5, 7, 3),
+                                        ("risk.critical", 9, 11, 7)):
+            key = knob.split(".")[1]
+            for target, want in ((up, current), (down, down)):
+                write(cfg, json.dumps({"level_thresholds": {"elevated": 2, "high": 5, "critical": 9}}))
+                evals._score_with = lambda cases, name, data: 100.0 - abs(
+                    data["level_thresholds"][key] - target)
+                res = evals.tune([], knob, apply=True, config_path=cfg,
+                                 log_path=os.path.join(d, "t.jsonl"))
+                with open(cfg) as fh:
+                    saved = json.load(fh)["level_thresholds"][key]
+                assert saved == want and res["kept"] is (want != current), (knob, target, res)
+                assert all(t["value"] < current for t in res["tries"]), (knob, res)
+    finally:
+        evals._score_with = real
+        rm(d)
+
+
 def test_zero_cases_fail_loudly_never_score():
     try:
         evals.run([])
