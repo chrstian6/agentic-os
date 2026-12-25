@@ -107,7 +107,7 @@ def test_tune_keeps_a_change_only_when_the_score_rises_and_logs_each_try():
         res = evals.tune(cases, "risk.high", start=50, config_path=cfg, log_path=log, apply=True)
         assert res["kept"] and res["best"] != 50 and res["best_score"] > res["base_score"], res
         assert json.load(open(cfg))["level_thresholds"]["high"] == res["best"]
-        assert len(open(log).read().splitlines()) == len(res["tries"]) >= 4
+        assert len(open(log).read().splitlines()) == len(res["tries"]) >= 3
         # already-good config: nothing beats it, nothing is written
         before = open(cfg).read()
         res = evals.tune(cases, "risk.high", config_path=cfg, log_path=log, apply=True)
@@ -139,6 +139,14 @@ def test_tune_may_tighten_a_risk_threshold_but_never_raise_it():
                     saved = json.load(fh)["level_thresholds"][key]
                 assert saved == want and res["kept"] is (want != current), (knob, target, res)
                 assert all(t["value"] < current for t in res["tries"]), (knob, res)
+            # `start` is only a what-if: the ceiling is the value in the file
+            write(cfg, json.dumps({"level_thresholds": {"elevated": 2, "high": 5, "critical": 9}}))
+            evals._score_with = lambda cases, name, data: 100.0 - abs(
+                data["level_thresholds"][key] - up)
+            res = evals.tune([], knob, start=50, apply=True, config_path=cfg,
+                             log_path=os.path.join(d, "t.jsonl"))
+            with open(cfg) as fh:
+                assert json.load(fh)["level_thresholds"][key] == current, (knob, res)
     finally:
         evals._score_with = real
         rm(d)

@@ -235,6 +235,7 @@ def tune(cases, knob, apply=False, start=None, config_path=None, log_path=None):
     name, keys, default, grid = KNOBS[knob]
     config_path = config_path or paths.config(name)
     cfg = util.load_json(config_path, default={}) or {}
+    saved = _get(cfg, keys, default)
     if start is not None:
         _set(cfg, keys, start)
     current = _get(cfg, keys, default)
@@ -245,10 +246,11 @@ def tune(cases, knob, apply=False, start=None, config_path=None, log_path=None):
     # A higher risk threshold makes fewer tasks risky, which turns off guards (the
     # high-risk edit intercept, the risk workflow floor). Tuning may only tighten risk;
     # raising one is a human edit to risk.json. Labels are agent-writable, so a score
-    # gain is not enough authority to loosen.
+    # gain is not enough authority to loosen. The ceiling is the value in the file, not
+    # `start`, which is only a what-if.
     tighten_only = knob.startswith("risk.")
     for value in grid:
-        if value == current or (tighten_only and value > current):
+        if value == current or (tighten_only and value > saved):
             continue
         trial = json.loads(json.dumps(cfg))
         _set(trial, keys, value)

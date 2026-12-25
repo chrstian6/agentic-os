@@ -61,7 +61,8 @@ def task_text(prompt, cfg):
 
 
 HARNESS_MARKERS = ("<task-notification", "<system-reminder", "<side-sessions-event",
-                   "<ci-monitor-event", "<cross-session-message", "[Subagent hand-back]")
+                   "<ci-monitor-event", "<cross-session-message", "[SYSTEM NOTIFICATION - ",
+                   "[Subagent hand-back]")
 
 
 def is_harness_message(text):
@@ -81,16 +82,23 @@ def typed_text(prompt):
     A worktree session's first message is a <system-reminder> block, then the typed text:
     left in place, the block made the whole message look like a harness notice and the
     plan was skipped silently. A message that is only reminders is returned as it came,
-    so it still reads as a harness message.
+    so it still reads as a harness message. So is one with a reminder tag left over: a
+    reminder can quote its own closing tag, and then nobody can tell its text from the
+    user's. Taking it for the user's could turn quoted text into a "go".
     """
     text = (prompt or "").strip()
-    rest = text
-    while rest.startswith(REMINDER_OPEN):
-        _block, closed, after = rest.partition(REMINDER_CLOSE)
-        if not closed:
-            break
-        rest = after.strip()
-    return rest or text
+    pos = 0
+    while text.startswith(REMINDER_OPEN, pos):
+        end = text.find(REMINDER_CLOSE, pos)
+        if end == -1:
+            return text
+        pos = end + len(REMINDER_CLOSE)
+        while text[pos:pos + 1].isspace():
+            pos += 1
+    rest = text[pos:]
+    if not rest or (pos and (REMINDER_OPEN in rest or REMINDER_CLOSE in rest)):
+        return text
+    return rest
 
 
 def _body(path):
