@@ -61,7 +61,8 @@ def task_text(prompt, cfg):
 
 
 HARNESS_MARKERS = ("<task-notification", "<system-reminder", "<side-sessions-event",
-                   "<ci-monitor-event", "<cross-session-message", "[Subagent hand-back]")
+                   "<ci-monitor-event", "<cross-session-message", "[SYSTEM NOTIFICATION - ",
+                   "[Subagent hand-back]")
 
 
 def is_harness_message(text):
@@ -70,6 +71,34 @@ def is_harness_message(text):
     head = text[:300]
     return any(head.startswith(m) or m == "[Subagent hand-back]" and m in head
                for m in HARNESS_MARKERS)
+
+
+REMINDER_OPEN, REMINDER_CLOSE = "<system-reminder>", "</system-reminder>"
+
+
+def typed_text(prompt):
+    """The prompt without the reminder blocks the app puts in front of it.
+
+    A worktree session's first message is a <system-reminder> block, then the typed text:
+    left in place, the block made the whole message look like a harness notice and the
+    plan was skipped silently. A message that is only reminders is returned as it came,
+    so it still reads as a harness message. So is one with a reminder tag left over: a
+    reminder can quote its own closing tag, and then nobody can tell its text from the
+    user's. Taking it for the user's could turn quoted text into a "go".
+    """
+    text = (prompt or "").strip()
+    pos = 0
+    while text.startswith(REMINDER_OPEN, pos):
+        end = text.find(REMINDER_CLOSE, pos)
+        if end == -1:
+            return text
+        pos = end + len(REMINDER_CLOSE)
+        while text[pos:pos + 1].isspace():
+            pos += 1
+    rest = text[pos:]
+    if not rest or (pos and (REMINDER_OPEN in rest or REMINDER_CLOSE in rest)):
+        return text
+    return rest
 
 
 def _body(path):
@@ -381,8 +410,8 @@ def build_context(root, prompt, session_id=None, reserve=0):
 def main():
     root = _boot.load()
     data = _boot.payload()
-    prompt, sid = data.get("prompt", ""), data.get("session_id")
-    text = (prompt or "").strip()
+    prompt, sid = typed_text(data.get("prompt", "")), data.get("session_id")
+    text = prompt
     rule_text, discuss = "", False
     if not any(text.startswith(p) for p in _cfg(root).get("skip_prefixes", [])) \
             and not is_harness_message(text):

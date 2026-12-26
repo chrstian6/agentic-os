@@ -307,6 +307,7 @@ aos hotpath                       hot files in this diff, ponytail: markers on t
 aos walkie status|tail|lock|unlock|event|git-hooks   session-to-session messages and locks (docs/walkie.md)
 aos learn ...                     observations, policies, champion/challenger
 aos learn tune [knob] [--apply]   try one config knob's values, keep only a higher eval score
+                                  (risk thresholds can only get stricter; raise one by hand)
 aos eval [--save-baseline]        score the router on fixed cases (0-100), exit 1 on regression
 aos label list|route|risk|delegate  turn a recorded prompt into an eval case
 aos memory lint [files]           stale paths, counts and versions in instruction files
